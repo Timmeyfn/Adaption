@@ -6,6 +6,27 @@ Changes that come in from upstream Natro are listed as "Upstream sync" with the 
 
 ## [Unreleased]
 
+### Phase 2, part 2: Collect/Kill tabs and a cleaner layout (2026-12-04)
+- **Changed** the new menu to a compact light layout (dark mode follows Windows): top tabs with icons, a left icon
+  rail that jumps between the sections of the current tab, and a round **+** that adds the next free gather field.
+  Gather fields are one-line rows (`time · pack% · size`, field name, edit and remove buttons) with an editor that
+  folds open. The bottom bar shows Status, the current field and Start/Pause/Stop with the user's real hotkeys.
+  The window opens at 660×470. (`ui/index.html`, `ui/style.css`, `ui/app.js`, `lib/ModernUI.ahk`)
+- **Added** the **Collect** tab (Wealth Clock, Mondo, Ant Pass, Honeystorm, Memory Match, dispensers, Beesmas,
+  Blender status) and the **Kill** tab (bug runs with kill/loot per mob, stingers and their fields, King Beetle,
+  Tunnel Bear, Coconut Crab, Stump Snail, Commando Chick). Every option goes through the same Natro handler as
+  the classic menu (`nm_saveConfig`, `nm_MondoAction`, `lowBees`, `nm_saveAmulet`, `nm_SnailTime`, ...).
+- **Changed** `lib/ModernUI.ahk` into a generic bridge: the allow-list (`Handlers()`) covers Gather, Collect and Kill,
+  `Displays()` lists read-only labels and which control locks them, and the state message now carries a `controls`
+  map plus the hotkeys instead of a Gather-only `fields` list. Page messages are handled on a timer, outside the
+  WebView2 callback, because some Natro handlers open a MsgBox.
+- **Changed** the page code to small declarative widgets (switch, cycle, stepper, number, select, button), so moving
+  a tab is mostly a list of options.
+- **Changed** `tests/ModernUI.test.ahk` to build its stand-in GUI from `ModernUI.Handlers()` and to cover Collect and
+  Kill: 33 checks, all passing on 32-bit and 64-bit AHK. `natro_macro.ahk` passes `/validate`.
+- **Added** Phase 2.5 to the roadmap: one clean `.exe`.
+- Not yet tested with the real macro running in-game.
+
 ### Phase 2, part 1: new menu with the Gather tab (2026-12-04)
 - **Added** a new HTML/CSS menu in a Microsoft Edge WebView2 window, opened with the **New Menu** button on the
   classic window's bottom bar. It has a dark sidebar layout, a live status bar with Start/Pause/Stop, and the **Gather**

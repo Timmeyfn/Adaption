@@ -23,9 +23,12 @@ Status: ⬜ not started · 🟨 in progress · ✅ done
 - [x] WebView2-hosted HTML/CSS menu next to the classic GUI (`lib/ModernUI.ahk`, `ui/`), opened with the **New Menu** button
 - [x] Two-way bridge: page → AHK (settings, cycle buttons, Start/Pause/Stop) and AHK → page (status, current field, every Gather control)
 - [x] **Gather** tab moved, with the classic GUI kept as the single source of truth (changes go through Natro's own handlers)
-- [x] End-to-end test (`tests/ModernUI.test.ahk`): 17 checks, passing on 32-bit and 64-bit AHK
+- [x] End-to-end test (`tests/ModernUI.test.ahk`): 33 checks, passing on 32-bit and 64-bit AHK
+- [x] Cleaner layout: compact light window (dark follows Windows), top tabs with icons, a left icon rail per tab with a
+      round **+** to add a field, one-line field rows with an editor that folds open, and a bottom bar with Status,
+      Field and Start/Pause/Stop showing the user's hotkeys. Adaption's own look, not a copy of Revolution's
 - [ ] Test it in-game with the real macro running (locking while running, field defaults when changing fields)
-- [ ] Move **Collect/Kill**
+- [x] Move **Collect** and **Kill** (collectibles, dispensers, Beesmas, Blender display, bug runs, stingers, bosses)
 - [ ] Move **Boost**
 - [ ] Move **Quests**
 - [ ] Move **Planters**
@@ -33,6 +36,17 @@ Status: ⬜ not started · 🟨 in progress · ✅ done
 - [ ] Move the Status tab (live stats and graphs)
 - [ ] Setting to open the new menu on startup, and eventually make it the default
 - [ ] Remove the old AHK GUI once every tab has been moved
+
+## Phase 2.5: One clean .exe ⬜
+Natro is about a dozen AutoHotkey scripts that start each other at runtime (`submacros/*.ahk`, generated walk
+scripts), plus image, path and pattern folders. Goal: ship Adaption as a single `Adaption.exe`.
+- [ ] Compile `natro_macro.ahk` with Ahk2Exe (the official AutoHotkey compiler, which embeds the AHK interpreter)
+- [ ] Make the helper processes start from the same exe (`Adaption.exe /script <file>` or a `/role` switch) instead
+      of `AutoHotkey32.exe <file>`, including the generated walk scripts
+- [ ] Embed or unpack the assets (`nm_image_assets`, `paths`, `patterns`, `ui`, `WebView2Loader.dll`) on first run,
+      or ship one exe plus a data folder
+- [ ] Release build script and GitHub release workflow that produces the exe
+- [ ] Check antivirus false positives (common for compiled AHK) and document code-signing options
 
 ## Phase 3: AI detection ⬜
 - [ ] Python helper process (`ai/`) using ONNX Runtime that captures the Roblox window and runs a detector

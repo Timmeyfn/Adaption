@@ -164,11 +164,20 @@ lib/ModernUI.ahk  ---- sets MainGui control ---->  Natro handler (nm_saveConfig,
   |---|---|
   | page → AHK | `{type:"ready"}` (page loaded, AHK starts sending state) |
   | page → AHK | `{type:"set", name:"<MainGui control name>", value}` (DropDownList / CheckBox / UpDown / Edit) |
-  | page → AHK | `{type:"click", name:"FRD1Right"}` (the `‹ ›` cycle buttons) |
+  | page → AHK | `{type:"click", name:"FRD1Right"}` (classic Buttons only: the `‹ ›` cycle buttons, Memory Match options) |
   | page → AHK | `{type:"action", name:"start" \| "pause" \| "stop"}` and `{type:"classic"}` (show the classic window) |
-  | AHK → page | `{type:"state", name, version, status, currentField, canStart, canPause, canStop, fields:[3 × {Control: {value, enabled, options?}}]}` |
+  | AHK → page | `{type:"state", name, version, status, currentField, canStart, canPause, canStop, hotkeys:{start,pause,stop}, controls:{Name: {value, enabled, options?}}}` |
 
-- **Gather tab is the only tab moved so far.** The other sidebar tabs show a "use the classic menu" placeholder.
+  `controls` holds every allow-listed control plus the read-only labels from `ModernUI.Displays()` (for example
+  `MondoAction`, `SnailTimeText`, `BlenderData1`). A label's `enabled` comes from the control that drives it, so the
+  page can lock it together with its buttons.
+- **Page messages are handled on a timer** (`SetTimer(..., -1)`), not inside the WebView2 callback, because some
+  Natro handlers open a MsgBox.
+- **Layout:** top tabs (Gather, Collect, Kill, then placeholders for Boost, Quests, Planters and Settings), a left
+  icon rail that jumps between the current tab's sections, and a bottom bar with Status, Field and Start/Pause/Stop.
+  `ui/app.js` builds each tab from small widgets (`toggle`, `cycle`, `stepper`, `number`, `select`, `button`), each
+  tied to a `MainGui` control name through `data-ctl` / `data-click`.
+- **Moved so far:** Gather, Collect and Kill. The other tabs show a "use the classic menu" placeholder.
 - **WebView2 profile data** lives in `settings\webview2` (git-ignored). DevTools and the right-click menu are off.
 - **Browser preview:** opening `ui/index.html` in a normal browser, served over http (for example
   `python -m http.server --directory ui`), shows demo data so the page can be designed without running the macro.
@@ -182,8 +191,8 @@ lib/ModernUI.ahk  ---- sets MainGui control ---->  Natro handler (nm_saveConfig,
 ### Tests
 
 `tests/ModernUI.test.ahk` is an end-to-end test of the menu. It needs no Roblox and doesn't touch settings. It builds a
-stand-in `MainGui` with the Gather control names, stubs the Natro handlers, opens the real page in WebView2, clicks
-inside it with JavaScript, and checks the AHK side (17 checks, including the lock and the allow-list).
+stand-in `MainGui` from the names in `ModernUI.Handlers()`, stubs the Natro handlers, opens the real page in WebView2, clicks
+inside it with JavaScript, and checks the AHK side (33 checks across Gather, Collect and Kill, including the lock and the allow-list).
 
 ```
 submacros\AutoHotkey32.exe /ErrorStdOut tests\ModernUI.test.ahk

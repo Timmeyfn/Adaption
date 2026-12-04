@@ -30,11 +30,13 @@ class ModernUI {
 	static gui := "", ctrl := "", core := "", ready := false, last := "", timer := ""
 
 	; Control names the page is allowed to change, mapped to the Natro handler that saves them.
+	; (Same handler Natro attaches to that control with OnEvent in natro_macro.ahk.)
 	static Handlers() {
 		static m := ""
 		if m
 			return m
 		m := Map()
+		; --- Gather tab ---
 		loop 3 {
 			i := A_Index
 			m["FieldName" i] := %"nm_FieldSelect" i%
@@ -49,13 +51,63 @@ class ModernUI {
 				m["FSL" i side] := nm_FieldSprinklerLoc
 			}
 		}
+		; --- Collect/Kill tab: plain checkboxes and edits saved by nm_saveConfig ---
+		for k in ["ClockCheck", "MondoBuffCheck", "MondoSecs", "AntPassCheck", "HoneystormCheck"
+			, "NormalMemoryMatchCheck", "MegaMemoryMatchCheck", "ExtremeMemoryMatchCheck"
+			, "HoneyDisCheck", "TreatDisCheck", "BlueberryDisCheck", "StrawberryDisCheck", "CoconutDisCheck"
+			, "RoyalJellyDisCheck", "GlueDisCheck", "RoboPassCheck"
+			, "BeesmasGatherInterruptCheck", "StockingsCheck", "WreathCheck", "FeastCheck", "RBPDelevelCheck", "GingerbreadCheck"
+			, "SnowMachineCheck", "CandlesCheck", "WinterMemoryMatchCheck", "SamovarCheck", "LidArtCheck", "GummyBeaconCheck"
+			, "BugrunInterruptCheck", "StingerDailyBonusCheck"
+			, "KingBeetleCheck", "TunnelBearCheck", "StumpSnailCheck", "CommandoCheck", "KingBeetleBabyCheck", "TunnelBearBabyCheck"]
+			m[k] := nm_saveConfig
+		for bug in ["Ladybugs", "RhinoBeetles", "Spider", "Mantis", "Scorpions", "Werewolf"]
+			m["Bugrun" bug "Check"] := m["Bugrun" bug "Loot"] := nm_saveConfig
+		; --- Collect/Kill tab: controls with their own handlers ---
+		m["MALeft"] := m["MARight"] := nm_MondoAction
+		m["MLDLeft"] := m["MLDRight"] := nm_MondoLootDirection
+		m["APALeft"] := m["APARight"] := nm_AntPassAction
+		m["AntPassBuyCheck"] := nm_AntPassBuyCheck
+		m["NightMemoryMatchCheck"] := nm_NightMemoryMatchCheck
+		m["MemoryMatchOptions"] := nm_MemoryMatchOptions
+		m["BugRunCheck"] := nm_BugrunCheck
+		m["MonsterRespawnTime"] := nm_MonsterRespawnTime
+		m["StingerCheck"] := nm_saveStingers
+		for field, name in Map("Clover", "Clover", "Spider", "Spider", "Cactus", "Cactus", "Rose", "Rose"
+			, "MountainTop", "Mountain Top", "Pepper", "Pepper")
+			m["Stinger" field "Check"] := LowBeesHandler.Bind(name)
+		m["CocoCrabCheck"] := nm_CocoCrabCheck
+		m["KingBeetleAmuletMode"] := m["ShellAmuletMode"] := nm_saveAmulet
+		m["ChickLevel"] := m["ChickHealthEdit"] := nm_setChickHealth
+		m["SnailHealthEdit"] := nm_setSnailHealth
+		m["SnailTimeUpDown"] := nm_SnailTime
+		m["ChickTimeUpDown"] := nm_ChickTime
 		return m
+		LowBeesHandler(name, c) => lowBees(name, c, "")
 	}
 
-	; Controls included in the snapshot sent to the page (per field slot 1-3).
-	static SnapshotNames := ["FieldName", "FieldPattern", "FieldPatternSize", "FieldPatternReps", "FieldPatternShift"
-		, "FieldPatternInvertFB", "FieldPatternInvertLR", "FieldDriftCheck", "FieldRotateDirection", "FieldRotateTimes"
-		, "FieldUntilMins", "FieldUntilPack", "FieldReturnType", "FieldSprinklerLoc", "FieldSprinklerDist"]
+	; Read-only labels sent to the page, mapped to the control whose Enabled state locks them.
+	static Displays() {
+		static m := ""
+		if m
+			return m
+		m := Map()
+		loop 3 {
+			i := A_Index
+			m["FieldPatternSize" i] := "FieldPatternSize" i "UpDown"
+			m["FieldUntilPack" i] := "FieldUntilPack" i "UpDown"
+			m["FieldRotateDirection" i] := "FRD" i "Left"
+			m["FieldReturnType" i] := "FRT" i "Left"
+			m["FieldSprinklerLoc" i] := "FSL" i "Left"
+		}
+		for k, v in Map("MondoAction", "MALeft", "MondoLootDirection", "MLDLeft", "AntPassAction", "APALeft"
+			, "BeesmasGroupBox", "BeesmasGatherInterruptCheck", "SnailTimeText", "SnailTimeUpDown", "ChickTimeText", "ChickTimeUpDown"
+			, "KingBeetleAmuletModeText", "KingBeetleAmuletMode", "ShellAmuletModeText", "ShellAmuletMode"
+			, "SnailHealthText", "SnailHealthEdit", "ChickHealthText", "ChickHealthEdit"
+			, "BlenderData1", "BlenderAdd1", "BlenderData2", "BlenderAdd2", "BlenderData3", "BlenderAdd3")
+			m[k] := v
+		return m
+	}
 
 	static Open(*) {
 		if this.gui {
@@ -66,11 +118,11 @@ class ModernUI {
 			MsgBox "The new menu's files are missing (ui\index.html).`nRe-download " ForkName " and try again.", ForkName, 0x40010
 			return
 		}
-		g := Gui("+Resize +MinSize760x520", ForkName)
-		g.BackColor := "0F1218"
+		g := Gui("+Resize +MinSize560x400", ForkName)
+		g.BackColor := "EEF0F3"
 		g.OnEvent("Close", (*) => this.Close())
 		g.OnEvent("Size", (gui, minMax, *) => (minMax != -1 && this.ctrl) && this.ctrl.Fill())
-		g.Show("w1040 h680")
+		g.Show("w660 h470")
 		this.gui := g
 		try WebView2.CreateControllerAsync(g.Hwnd, , this.DataDir || A_WorkingDir "\settings\webview2")
 			.then(c => this._OnCreated(c), e => this._OnError(e))
@@ -117,6 +169,11 @@ class ModernUI {
 			return
 		if !(msg is Map) || !msg.Has("type")
 			return
+		; Run outside the WebView2 callback: some Natro handlers open a MsgBox, which must not block the event.
+		SetTimer(() => this._Handle(msg), -1)
+	}
+
+	static _Handle(msg) {
 		switch msg["type"] {
 			case "ready":
 				this.ready := true
@@ -154,7 +211,7 @@ class ModernUI {
 			case "CheckBox":
 				c.Value := value ? 1 : 0
 			case "UpDown", "Edit":
-				if !IsNumber(value)
+				if !IsNumber(value) || (value < 0)
 					return this.Push(true)
 				c.Value := Integer(value)
 			default:
@@ -184,33 +241,37 @@ class ModernUI {
 		}
 	}
 
+	; Every allow-listed control and display label, as {name: {value, enabled, options?}}.
 	static Snapshot() {
-		fields := []
-		loop 3 {
-			i := A_Index, f := Map()
-			for k in this.SnapshotNames {
-				c := MainGui[k i]
-				o := Map("value", (c.Type = "CheckBox" || c.Type = "UpDown") ? c.Value : c.Text)
-				; the editable part of a "text + arrows/updown" setting decides whether it's locked
-				o["enabled"] := (this.Handlers().Has(k i) ? c.Enabled
-					: k = "FieldPatternSize" ? MainGui[k i "UpDown"].Enabled
-					: k = "FieldUntilPack" ? MainGui[k i "UpDown"].Enabled
-					: k = "FieldRotateDirection" ? MainGui["FRD" i "Left"].Enabled
-					: k = "FieldReturnType" ? MainGui["FRT" i "Left"].Enabled
-					: k = "FieldSprinklerLoc" ? MainGui["FSL" i "Left"].Enabled
-					: c.Enabled) ? 1 : 0
-				if (c.Type = "DDL")
-					o["options"] := ControlGetItems(c)
-				f[k] := o
+		controls := Map()
+		for name in this.Handlers() {
+			try c := MainGui[name]
+			catch
+				continue
+			o := Map("enabled", c.Enabled ? 1 : 0)
+			switch c.Type {
+				case "CheckBox", "UpDown": o["value"] := c.Value
+				case "Button": o["value"] := ""
+				default: o["value"] := c.Text
 			}
-			fields.Push(f)
+			if (c.Type = "DDL")
+				o["options"] := ControlGetItems(c)
+			controls[name] := o
+		}
+		for name, driver in this.Displays() {
+			try controls[name] := Map("value", MainGui[name].Text, "enabled", MainGui[driver].Enabled ? 1 : 0)
+		}
+		hk(n) {
+			try return %n%
+			return ""
 		}
 		return Map("type", "state", "name", ForkName, "version", VersionID
 			, "status", MainGui["state"].Text, "currentField", MainGui["CurrentField"].Text
 			, "canStart", MainGui["StartButton"].Enabled ? 1 : 0
 			, "canPause", MainGui["PauseButton"].Enabled ? 1 : 0
 			, "canStop", MainGui["StopButton"].Enabled ? 1 : 0
-			, "fields", fields)
+			, "hotkeys", Map("start", hk("StartHotkey"), "pause", hk("PauseHotkey"), "stop", hk("StopHotkey"))
+			, "controls", controls)
 	}
 
 	static Push(force := false) {
