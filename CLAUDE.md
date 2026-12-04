@@ -1,0 +1,29 @@
+# CLAUDE.md
+
+Working rules for this repo: a GPL-3.0 fork of Natro Macro (a Bee Swarm Simulator macro in AutoHotkey v2).
+
+## Read first
+- `docs/ARCHITECTURE.md` covers how everything fits together. Update it when you move, add or remove a part it describes.
+- `docs/ROADMAP.md` lists the phases and their status. Tick items off as they land.
+- `CHANGELOG.md` gets an entry under `[Unreleased]` for **every** change: what, why and which files.
+
+## Code rules
+- AutoHotkey **v2** syntax only. Run scripts with `submacros\AutoHotkey64.exe` or `AutoHotkey32.exe` from this repo.
+- Keep `.ahk` files in **UTF-8 with BOM** and **CRLF** line endings (see `.gitattributes`).
+- Scripts use the repo root as their working directory (`SetWorkingDir A_ScriptDir "\.."`), so keep paths relative to it.
+- `submacros/natro_macro.ahk` is about 23k lines. Find things with the section banners (`; MAIN LOOP`, `; CREATE GUI`…)
+  and search for function names. Don't read it top to bottom.
+- Put new features in **new files** (`lib/` or a new folder such as `ai/` or `ui/`) and hook them into `natro_macro.ahk`
+  with as few lines as possible. That keeps merges from upstream Natro manageable.
+- New IPC message numbers go above `0x5560`. Add them to the IPC table in `docs/ARCHITECTURE.md`.
+- Settings live in `settings\nm_config.ini` (git-ignored). Never commit `settings/`.
+
+## Licensing
+- Keep every existing Natro copyright header. New files get a header saying they're part of this fork, under GPL-3.0.
+- Never add code, models or assets from Revolution Macro (closed-source, no license), and don't use its name or branding.
+- Train AI models on our own captured and labeled data.
+
+## Git
+- `origin` = Timmeyfn/revolution-macro, `upstream` = NatroTeam/NatroMacro.
+- One logical change per commit. Mention the CHANGELOG entry in the commit message.
+- To pull upstream fixes: `git fetch upstream` and then `git merge upstream/main`. Log it in the CHANGELOG as "Upstream sync".

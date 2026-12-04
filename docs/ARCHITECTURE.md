@@ -1,0 +1,145 @@
+# Architecture
+
+How the macro is put together, as of the Natro Macro **v1.1.2** base this fork starts from.
+Update this file whenever a change moves, adds or removes a part described here.
+
+## Runtime and launch
+
+- **Language:** AutoHotkey **v2** (`#Requires AutoHotkey v2.0`). The interpreters ship in the repo as
+  `submacros/AutoHotkey32.exe` and `submacros/AutoHotkey64.exe`, so no install is needed.
+- **Entry point:** `START.bat` runs `submacros\AutoHotkey32.exe submacros\natro_macro.ahk`.
+- **Working directory:** every script calls `SetWorkingDir A_ScriptDir "\.."`, so paths like
+  `settings\nm_config.ini` and `patterns\*.ahk` are relative to the **repo root**.
+- **Line endings:** `.gitattributes` forces CRLF for `.ahk`, `.bat` and `.ini`. Keep it that way, because AHK files with
+  a BOM and CRLF are what upstream ships.
+
+## Process model
+
+The macro runs as several separate AutoHotkey processes that talk to each other through Windows messages.
+
+| Process | File | Started by | Job |
+|---|---|---|---|
+| Main | `submacros/natro_macro.ahk` (~23k lines) | `START.bat` | GUI, settings, main loop, every game task |
+| Heartbeat | `submacros/Heartbeat.ahk` | main, on startup (line ~96) | Watchdog: restarts the macro if it freezes |
+| Status | `submacros/Status.ahk` | main, on startup (line ~2137) | Discord webhook/bot status reports and remote commands |
+| Background | `submacros/background.ahk` | main, when the macro starts | Background checks (buffs, timers, etc.) sent back by message |
+| StatMonitor | `submacros/StatMonitor.ahk` | main, when the macro starts | Honey/buff stat graphs for the Discord report |
+| Planter Timers | `submacros/PlanterTimers.ahk` | main, from the GUI | Separate planter-timer window |
+| Walk | *generated at runtime* | `nm_createWalk()` | Runs a single path or pattern, then exits (see below) |
+
+`CloseScripts()` near the top of `natro_macro.ahk` kills leftover macro processes on startup.
+
+### Messages (IPC)
+
+`natro_macro.ahk` registers its handlers at lines ~101–112:
+
+| Message | Handler | Use |
+|---|---|---|
+| `0x004A` (WM_COPYDATA) | `nm_WM_COPYDATA` | Strings from other scripts |
+| `0x5550` | `nm_ForceLabel` | Force a GUI/state label |
+| `0x5551` | `nm_setShiftLock` | Toggle shift lock |
+| `0x5552` / `0x5553` | `nm_setGlobalInt` / `nm_setGlobalStr` | Another script sets a global variable in main |
+| `0x5555` | `nm_backgroundEvent` | Events from `background.ahk` |
+| `0x5556` | `nm_sendHeartbeat` | Heartbeat ping |
+| `0x5557` | `nm_ForceReconnect` | Reconnect request (e.g. from Discord) |
+| `0x5558`–`0x5560` | amulet prompt, find item, copy debug log | Misc remote actions |
+
+**For new features (like the AI helper planned in [ROADMAP.md](ROADMAP.md)),** reuse this pattern. Pick an
+unused message number above `0x5560`, or send strings via `WM_COPYDATA`.
+
+## `natro_macro.ahk` layout
+
+The file is split into sections by banner comments (`; SECTION NAME` between lines of `;`).
+The line numbers below are approximate and match upstream v1.1.2.
+
+| Lines | Section | What's there |
+|---|---|---|
+| 1–127 | Header, includes, OnMessage | Library includes, IPC handlers, elevation check |
+| 128 | Create settings folders | Makes `settings/` (which is git-ignored) |
+| 148 | Import patterns and paths | Key scan codes (`FwdKey`, `RotLeft`…), `nm_importPatterns()` |
+| 355 | Import globals from config | Default values for every setting, read from `settings\nm_config.ini` |
+| 952 | Game data | Field, planter, nectar and quest tables |
+| 1570 | Field default overrides | Per-field default pattern, size and sprinkler settings |
+| 1910 | Manual planters | |
+| 2054 | Declare globals / prepare GUI | Includes `priorityList` (line ~2061) |
+| 2212–2556 | Roblox detection, settings checks, **auto-update** | `nm_AutoUpdateHandler()` (~2371) checks **NatroTeam's** GitHub releases |
+| 2557–3575 | **Create GUI** | `MainGui` (490×275 window) and tabs: Gather, Collect/Kill, Boost, Quests, Planters, Status, Settings, Misc, Credits |
+| 3576–10563 | GUI functions | Event handlers for each tab, saving settings with `IniWrite` |
+| 10564 | **Main loop** | `nm_Start()` |
+| 10576–20350 | Functions | Interrupts, gathering, converting, collecting, killing, boosting, quests, planters, reconnects… |
+| 20351 | Path functions | Running `paths/*.ahk` |
+| 22327 | Timer functions | |
+| 22358–end | Hotkeys | Start (F1), Pause, Stop, autoclicker, timers |
+
+### Main loop
+
+```ahk
+nm_Start(){
+    ActivateRoblox()
+    global serverStart := nowUnix()
+    Loop
+        for i in priorityList
+            (%"nm_" i%)()
+}
+```
+
+`priorityList` defaults to `Night, Mondo, Planter, Bugrun, Collect, QuestRotate, Boost, GoGather` and can be reordered
+in the GUI. Each entry is called by name (`nm_Night()`, `nm_Mondo()`…). The interrupt functions
+(`nm_MondoInterrupt()`, `nm_BugrunInterrupt()`, `nm_BeesmasInterrupt()`…) decide whether gathering should stop early.
+
+## Settings
+
+- Stored in `settings\nm_config.ini` (sections such as `[Settings]`, `[Gather]`…). The `settings/` folder is git-ignored.
+- GUI controls are named after their setting, and a generic handler does `IniWrite GuiCtrl.Value, ..., GuiCtrl.Section, GuiCtrl.Name` (line ~4400).
+- Optional user code goes in `settings\personal.ahk`, which is `#include`d if it exists.
+
+## Movement: paths, patterns and the walk script
+
+- **Paths** (`paths/*.ahk`, 91 files) are routes from the hive to a location. Prefixes: `gtf-` go to field,
+  `gtc-` go to collect, `gtb-` go to booster, `gtq-` go to quest giver, and so on.
+- **Patterns** (`patterns/*.ahk`, 12 files) are gathering movements inside a field (Snake, Squares, XSnake…).
+  `nm_importPatterns()` syntax-checks each one and asks before trusting a new or changed file, because patterns can run any AHK code.
+- **`nm_createWalk(movement, name, vars)`** builds a small AHK script from the movement code, includes
+  `lib/Walk.ahk`, and starts it as **its own process**. Coordination happens through virtual keys:
+  - **F13:** main asks the walk to finish a cycle
+  - **F14:** held by the walk while a cycle runs
+  - **F16:** pause/unpause the walk
+- **`lib/Walk.ahk`** corrects distance for move speed (`Walk(n)` uses the base move speed plus Haste and other buffs read from the
+  buff bar), so `Walk(10)` covers roughly the same distance at any speed.
+
+## Vision: how the macro "sees" the game
+
+There's no AI yet. Everything is classic image matching:
+
+- **`lib/Gdip_All.ahk`** handles screen capture and bitmaps (GDI+).
+- **`lib/Gdip_ImageSearch.ahk`** finds a reference bitmap inside a screenshot, with color variation.
+- **`nm_image_assets/`** holds about 250 reference PNGs (buff icons, menus, inventory items, planters, reconnect screens…).
+  Many smaller ones are embedded as Base64 inside scripts (for example the buff digits in `lib/Walk.ahk`).
+- **`lib/Roblox.ahk`** finds the Roblox window and its client area, so searches use window-relative coordinates.
+
+Image matching is sensitive to resolution, UI scale and graphics settings. That's the main reason the roadmap
+adds a learned detector.
+
+## Libraries (`lib/`)
+
+| File | Purpose |
+|---|---|
+| `Gdip_All.ahk`, `Gdip_ImageSearch.ahk` | Screen capture and image search |
+| `Roblox.ahk` | Roblox window detection and activation |
+| `Walk.ahk` | Movement with move-speed correction (used by walk scripts) |
+| `HyperSleep.ahk` | High-precision sleep |
+| `JSON.ahk` | JSON parse/stringify |
+| `Discord.ahk` | Discord webhook and bot API |
+| `HashFile.ahk` | File hashing (pattern trust check) |
+| `nm_OpenMenu.ahk`, `nm_InventorySearch.ahk` | Open in-game menus, find inventory items |
+| `enum/` | Enum helpers |
+| `data/memorymatch.ahk` | Memory-match game data |
+
+## Things in upstream that matter for this fork
+
+- **Auto-update points at Natro.** `nm_AutoUpdateHandler()` checks `api.github.com/repos/NatroTeam/NatroMacro/releases`,
+  and `submacros/update.bat` would download Natro's release **over this fork**. This has to be repointed or disabled
+  before any release of the fork (tracked in [ROADMAP.md](ROADMAP.md)).
+- **Window title and branding** come from `MainGui := Gui(..., "Natro Macro (Loading 0%)")` and the Credits tab.
+- **`.github/workflows/discord-release.yml` and `discord-star.yml`** post to Natro's Discord using secrets this repo doesn't
+  have, so they'll fail harmlessly until they're removed or replaced.

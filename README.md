@@ -21,6 +21,11 @@ The only official sources are:
 >>> IGNORE BELOW THIS LINE <<<
 -->
 
+> [!NOTE]
+> **This is a modified fork of Natro Macro**, not an official release. See [FORK_NOTICE.md](FORK_NOTICE.md),
+> [CHANGELOG.md](CHANGELOG.md) for every change, [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for how it works, and
+> [docs/ROADMAP.md](docs/ROADMAP.md) for what's planned. Natro's original README follows below.
+
 <!-- no official site warning -->
 > [!CAUTION]
 > We do **not** have a website. The only official place to download Natro Macro is this repository and [discord.gg/natromacro][discord-link].

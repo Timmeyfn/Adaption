@@ -1,0 +1,35 @@
+# Roadmap
+
+The goal is to grow this Natro Macro fork into a macro with Revolution-style features: a modern menu, AI detection
+and smarter pathing. Everything is written from scratch. No code, models or assets from Revolution Macro are used,
+because it's closed-source and unlicensed.
+
+Status: ⬜ not started · 🟨 in progress · ✅ done
+
+## Phase 0: Repo setup ✅
+- Fork Natro Macro v1.1.2 with its full git history (`upstream` = NatroTeam/NatroMacro)
+- Add the architecture doc, this roadmap, the changelog, `CLAUDE.md` and the fork notice
+
+## Phase 1: Make the fork its own ⬜
+- [ ] Choose a name for the macro and rename the repo, window title and README
+- [ ] Repoint or disable auto-update (`nm_AutoUpdateHandler`, `submacros/update.bat`), which currently pulls Natro's releases
+- [ ] Remove or replace `.github/workflows/discord-*.yml`
+- [ ] Add the fork's own entries to the Credits tab, keeping Natro's credits
+
+## Phase 2: Modern menu ⬜
+- [ ] Prototype a WebView2-hosted HTML/CSS interface inside AHK v2, next to the current GUI
+- [ ] Two-way bridge: JS → AHK (button clicks, setting changes) and AHK → JS (status, current field)
+- [ ] Move tabs over one at a time (Gather first), keeping `settings\nm_config.ini` as the single source of truth
+- [ ] Remove the old AHK GUI once every tab has been moved
+
+## Phase 3: AI detection ⬜
+- [ ] Python helper process (`ai/`) using ONNX Runtime that captures the Roblox window and runs a detector
+- [ ] IPC to `natro_macro.ahk` through a new message number (> `0x5560`) or a local socket
+- [ ] Dataset tooling: capture screenshots while macroing, label them, and train a small YOLO model of our own
+- [ ] First targets: tokens/boosts in fields, sprinklers, Vicious Bee and stingers
+- [ ] AI-driven token collection while gathering (opt-in setting)
+
+## Phase 4: Smarter pathing ⬜
+- [ ] Estimate the player's position from vision (landmarks/minimap) instead of always resetting at the hive
+- [ ] Route between tasks directly, using cannons and portals where they're faster
+- [ ] Fall back to Natro's reset-at-hive paths when the position is uncertain
