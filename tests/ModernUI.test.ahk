@@ -53,6 +53,74 @@ nm_ChickTime(*) => log("chicktime")
 start(*) => log("start")
 stop(*) => log("stop")
 nm_Pause(*) => log("pause")
+; Boost, Quests, Settings and Planters handlers just record "function:control"
+hit(f, c) => log(f ":" (IsObject(c) ? c.Name : ""))
+nm_FieldBooster(c := "", *) => hit(A_ThisFunc, c)
+nm_FieldBoosterMins(c := "", *) => hit(A_ThisFunc, c)
+nm_BoostChaserCheck(c := "", *) => hit(A_ThisFunc, c)
+nm_autoFieldBoostGui(c := "", *) => hit(A_ThisFunc, c)
+nm_BoostedFieldSelectButton(c := "", *) => hit(A_ThisFunc, c)
+nm_HotbarWhile(c := "", *) => hit(A_ThisFunc, c)
+nm_HotbarTimeUpDown(c := "", *) => hit(A_ThisFunc, c)
+nm_hotbarMaxUpDown(c := "", *) => hit(A_ThisFunc, c)
+ba_setShrineData(c := "", *) => hit(A_ThisFunc, c)
+ba_AddShrineItemButton(c := "", *) => hit(A_ThisFunc, c)
+ba_AddShrineItem(c := "", *) => hit(A_ThisFunc, c)
+nm_ShrineIndexOption(c := "", *) => hit(A_ThisFunc, c)
+nm_StickerStackCheck(c := "", *) => hit(A_ThisFunc, c)
+nm_StickerStackMode(c := "", *) => hit(A_ThisFunc, c)
+nm_StickerStackTimer(c := "", *) => hit(A_ThisFunc, c)
+nm_StickerStackItem(c := "", *) => hit(A_ThisFunc, c)
+nm_StickerStackSkins(c := "", *) => hit(A_ThisFunc, c)
+nm_StickerStackModeHelp(c := "", *) => hit(A_ThisFunc, c)
+nm_StickerStackItemHelp(c := "", *) => hit(A_ThisFunc, c)
+nm_StickerStackSkinsHelp(c := "", *) => hit(A_ThisFunc, c)
+nm_StickerPrinterCheck(c := "", *) => hit(A_ThisFunc, c)
+nm_StickerPrinterEgg(c := "", *) => hit(A_ThisFunc, c)
+nm_PolarQuestCheck(c := "", *) => hit(A_ThisFunc, c)
+nm_BlackQuestCheck(c := "", *) => hit(A_ThisFunc, c)
+nm_BuckoQuestCheck(c := "", *) => hit(A_ThisFunc, c)
+nm_RileyQuestCheck(c := "", *) => hit(A_ThisFunc, c)
+nm_QuestGatherReturnBy(c := "", *) => hit(A_ThisFunc, c)
+nm_HiveBees(c := "", *) => hit(A_ThisFunc, c)
+nm_ClaimMethod(c := "", *) => hit(A_ThisFunc, c)
+nm_ResetFieldDefaultGUI(c := "", *) => hit(A_ThisFunc, c)
+nm_saveKeyDelay(c := "", *) => hit(A_ThisFunc, c)
+nm_testReconnect(c := "", *) => hit(A_ThisFunc, c)
+nm_ServerLink(c := "", *) => hit(A_ThisFunc, c)
+nm_ReconnectMethod(c := "", *) => hit(A_ThisFunc, c)
+nm_setReconnectInterval(c := "", *) => hit(A_ThisFunc, c)
+nm_setReconnectHour(c := "", *) => hit(A_ThisFunc, c)
+nm_setReconnectMin(c := "", *) => hit(A_ThisFunc, c)
+nm_UpdateDetectedApplication(c := "", *) => hit(A_ThisFunc, c)
+nm_moveSpeed(c := "", *) => hit(A_ThisFunc, c)
+nm_MoveMethod(c := "", *) => hit(A_ThisFunc, c)
+nm_SprinklerType(c := "", *) => hit(A_ThisFunc, c)
+nm_ConvertBalloon(c := "", *) => hit(A_ThisFunc, c)
+nm_ReleaseChannel(c := "", *) => hit(A_ThisFunc, c)
+nm_HotkeyGUI(c := "", *) => hit(A_ThisFunc, c)
+ba_planterSwitch(c := "", *) => hit(A_ThisFunc, c)
+ba_showPlanterTimers(c := "", *) => hit(A_ThisFunc, c)
+nm_NectarPreset(c := "", *) => hit(A_ThisFunc, c)
+nm_NectarPriority(c := "", *) => hit(A_ThisFunc, c)
+nm_NectarMinPercent(c := "", *) => hit(A_ThisFunc, c)
+ba_AutoHarvestSwitch_(c := "", *) => hit(A_ThisFunc, c)
+ba_HarvestFullGrownSwitch_(c := "", *) => hit(A_ThisFunc, c)
+ba_gotoPlanterFieldSwitch_(c := "", *) => hit(A_ThisFunc, c)
+ba_gatherFieldSippingSwitch_(c := "", *) => hit(A_ThisFunc, c)
+ba_harvestInterval(c := "", *) => hit(A_ThisFunc, c)
+ba_maxAllowedPlantersSwitch(c := "", *) => hit(A_ThisFunc, c)
+mp_SaveConfig(c := "", *) => hit(A_ThisFunc, c)
+mp_Slot1ChangeLeft(c := "", *) => hit(A_ThisFunc, c)
+mp_Slot1ChangeRight(c := "", *) => hit(A_ThisFunc, c)
+mp_Slot2ChangeLeft(c := "", *) => hit(A_ThisFunc, c)
+mp_Slot2ChangeRight(c := "", *) => hit(A_ThisFunc, c)
+mp_Slot3ChangeLeft(c := "", *) => hit(A_ThisFunc, c)
+mp_Slot3ChangeRight(c := "", *) => hit(A_ThisFunc, c)
+mp_MPuffMode(c := "", *) => hit(A_ThisFunc, c)
+mp_MPlanterGatherSwitch_(c := "", *) => hit(A_ThisFunc, c)
+nm_MHarvestInterval(c := "", *) => hit(A_ThisFunc, c)
+ShrineItem1 := "Blueberry", ShrineItem2 := "None", AddShrineItem := 0, beesmasActive := 0
 
 ; ---------- stand-in for Natro's MainGui: one control per name ModernUI knows ----------
 MainGui := Gui(, "ModernUI test host")
@@ -76,22 +144,43 @@ for name, v in texts
 for n in ["BlenderAdd1", "BlenderAdd2", "BlenderAdd3"]
 	MainGui.Add("Button", "v" n, "Add")
 updown := Map("FieldPatternSize", "1-5 ", "FieldPatternReps", "1-9", "FieldRotateTimes", "1-4", "FieldUntilPack", "1-20", "FieldSprinklerDist", "1-10"
-	, "SnailTime", "1-4", "ChickTime", "1-4", "ChickLevel", "3-25")
+	, "SnailTime", "1-4", "ChickTime", "1-4", "ChickLevel", "3-25", "FieldBoosterMins", "0-12", "HotbarTime", "1-99999", "HotbarMax", "1-100"
+	, "ShrineAmount", "1-999", "ShrineIndex", "1-999", "StickerStackTimer", "900-86400", "QuestGatherMins", "1-999", "HiveSlot", "1-6"
+	, "KeyDelay", "0-9999", "NminPercent", "1-9", "MaxAllowedPlanters", "0-3")
+start_values := Map("FieldPatternSize", 3, "FieldUntilPack", 19, "ChickLevel", 7, "FieldBoosterMins", 3, "HotbarTime", 60, "HotbarMax", 50
+	, "ShrineAmount", 25, "ShrineIndex", 1, "StickerStackTimer", 900, "QuestGatherMins", 5, "HiveSlot", 6, "KeyDelay", 0, "NminPercent", 7)
+ddl := Map("HotbarWhile", ["Never", "Always", "Microconverter"], "MSlotCyclePlanter", ["", "Petal", "Paper"]
+	, "MSlotCycleField", ["", "Rose", "Clover"], "MSlotCycleAutoFull", ["Full", "Timed"])
 for name in ModernUI.Handlers() {
 	try {
 		MainGui[name]
 		continue ; already created above
 	}
-	if RegExMatch(name, "(Left|Right)$") || (name = "MemoryMatchOptions")
+	key := RegExReplace(RegExReplace(name, "\d"), "UpDown$")
+	if RegExMatch(name, "(Left|Right|Button|Help)$|^(MemoryMatchOptions|ShrineAdd\d|ShrineAddSlot|HotkeyGUI|RefreshDetectedApplication)$")
 		MainGui.Add("Button", "v" name, name)
-	else if RegExMatch(name, "^(FieldUntilMins\d|MondoSecs|MonsterRespawnTime|SnailHealthEdit|ChickHealthEdit)$")
+	else if RegExMatch(name, "^(FieldUntilMins\d|MondoSecs|MonsterRespawnTime|SnailHealthEdit|ChickHealthEdit|ConvertMins|HiveBees|Reconnect(Interval|Hour|Min)|HarvestInterval)$")
 		MainGui.Add("Edit", "number v" name, name = "MonsterRespawnTime" ? "0" : "15")
-	else if RegExMatch(name, "^(\D+?)\d?(UpDown)?$", &m) && updown.Has(m[1]) {
+	else if RegExMatch(name, "^(PrivServer|MoveSpeedNum)$")
+		MainGui.Add("Edit", "v" name, name = "MoveSpeedNum" ? "28" : "")
+	else if (name = "PlanterMode")
+		MainGui.Add("Slider", "Range0-2 v" name, 2)
+	else if ddl.Has(key)
+		MainGui.Add("DropDownList", "v" name, ddl[key]).Text := ddl[key][1]
+	else if updown.Has(key) {
 		MainGui.Add("Edit", "w40")
 		; -16 (no UDS_SETBUDDYINT) matches Natro for the UpDowns that sit next to a label
-		MainGui.Add("UpDown", "-16 Range" updown[m[1]] " v" name, m[1] = "FieldPatternSize" ? 3 : m[1] = "FieldUntilPack" ? 19 : m[1] = "ChickLevel" ? 7 : 2)
+		MainGui.Add("UpDown", "-16 Range" updown[key] " v" name, start_values.Has(key) ? start_values[key] : 2)
 	} else
 		MainGui.Add("CheckBox", "v" name)
+}
+; every read-only label the menu shows
+for name in ModernUI.Displays() {
+	try {
+		MainGui[name]
+		continue
+	}
+	MainGui.Add("Text", "v" name, name = "FieldBoosterMins" ? "15" : name = "FieldBooster1" ? "Blue" : "-")
 }
 ; Beesmas options are disabled while Beesmas is inactive, like in Natro
 for n in ["BeesmasGatherInterruptCheck", "StockingsCheck", "WreathCheck", "FeastCheck", "RBPDelevelCheck", "GingerbreadCheck"
@@ -198,6 +287,42 @@ check("kill: snail time stepper -> nm_SnailTime + label", called("snailtime:1") 
 js(q('[data-ctl=\"KingBeetleAmuletMode\"]') ".click()")
 check("kill: amulet switch -> nm_saveAmulet + label", called("amulet:KingBeetleAmuletMode=1")
 	&& waitFor(() => InStr(js(q('[data-ctl=\"KingBeetleAmuletMode\"]') ".closest('.opt').querySelector('.hint').textContent"), "Keep Old")))
+
+; --- Boost ---
+js(q('[data-tab=\"boost\"]') ".click()")
+js(q('[data-click=\"FB1Right\"]') ".click()")
+check("boost: field booster > -> nm_FieldBooster", called("nm_FieldBooster:FB1Right"))
+js(q('[data-ctl=\"FieldBoosterMinsUpDown\"] [data-step=\"1\"]') ".click()")
+check("boost: spacing stepper -> UpDown + handler", called("nm_FieldBoosterMins:FieldBoosterMinsUpDown") && MainGui["FieldBoosterMinsUpDown"].Value = 4)
+js("var s=" q('select[data-ctl=\"HotbarWhile2\"]') "; s.value='Always'; s.dispatchEvent(new Event('change'))")
+check("boost: hotbar slot 2 -> DDL + nm_HotbarWhile", called("nm_HotbarWhile:HotbarWhile2") && MainGui["HotbarWhile2"].Text = "Always")
+
+; --- Quests ---
+js(q('[data-tab=\"quests\"]') ".click()")
+js(q('[data-ctl=\"PolarQuestCheck\"]') ".click()")
+check("quests: polar quest -> nm_PolarQuestCheck", called("nm_PolarQuestCheck:PolarQuestCheck") && MainGui["PolarQuestCheck"].Value = 1)
+js(q('[data-ctl=\"HoneyQuestCheck\"]') ".click()")
+check("quests: honey quest -> nm_saveConfig", called("save:HoneyQuestCheck=1"))
+
+; --- Planters ---
+js(q('[data-tab=\"planters\"]') ".click()")
+js(q('[data-ctl=\"PlanterMode\"] [data-v=\"1\"]') ".click()")
+check("planters: Manual -> Slider 1 + ba_planterSwitch", called("ba_planterSwitch:PlanterMode") && MainGui["PlanterMode"].Value = 1)
+js("var s=" q('select[data-ctl=\"MSlot1Cycle1Planter\"]') "; s.value='Paper'; s.dispatchEvent(new Event('change'))")
+check("planters: slot 1 planter -> DDL + mp_SaveConfig", called("mp_SaveConfig:MSlot1Cycle1Planter") && MainGui["MSlot1Cycle1Planter"].Text = "Paper")
+js(q('[data-ctl=\"PlanterMode\"] [data-v=\"2\"]') ".click()")
+check("planters: Automatic -> Slider 2", waitFor(() => MainGui["PlanterMode"].Value = 2))
+js(q('[data-ctl=\"N1minPercentUpDown\"] [data-step=\"-1\"]') ".click()")
+check("planters: nectar min % -> nm_NectarMinPercent", called("nm_NectarMinPercent:N1minPercentUpDown") && MainGui["N1minPercentUpDown"].Value = 6)
+
+; --- Settings ---
+js(q('[data-tab=\"settings\"]') ".click()")
+js(q('[data-ctl=\"HiveSlot\"] [data-step=\"-1\"]') ".click()")
+check("settings: hive slot -> UpDown + save", called("save:HiveSlot=5") && MainGui["HiveSlot"].Value = 5)
+js("var p=" q('[data-ctl=\"PrivServer\"]') "; p.value='https://www.roblox.com/share?code=abc&type=Server'; p.dispatchEvent(new Event('change'))")
+check("settings: private server text -> Edit + nm_ServerLink", called("nm_ServerLink:PrivServer") && InStr(MainGui["PrivServer"].Text, "code=abc"))
+js(q('[data-click=\"MMRight\"]') ".click()")
+check("settings: move method > -> nm_MoveMethod", called("nm_MoveMethod:MMRight"))
 
 ; --- safety ---
 MainGui["FieldPattern3"].Enabled := false

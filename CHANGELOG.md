@@ -6,6 +6,27 @@ Changes that come in from upstream Natro are listed as "Upstream sync" with the 
 
 ## [Unreleased]
 
+### Phase 2, part 4: Boost, Quests, Planters and Settings in the new menu, and a new look (2026-12-04)
+- **Added** the last four tabs to the new menu, so everyday setup no longer needs the classic window:
+  - **Boost:** field booster order and spacing, Boost Chaser, Auto Field Boost, hotbar slots 2-7 (when, how often,
+    limit), Wind Shrine donations (add and clear), Sticker Stack and Sticker Printer.
+  - **Quests:** quest gathering options and every quest giver with its live progress text.
+  - **Planters:** Off / Manual / Automatic. Automatic shows nectar goals, harvest options and allowed planters and
+    fields. Manual shows each slot's cycles as a table (planter, field, glitter, harvest) with the current cycle.
+  - **Settings:** hive, character, reconnect (private server link is hidden until you click into it), input,
+    updates, and an About section with the GPL notice, credit to Natro Macro, and a button for the advanced window.
+- **Changed** the menu's look to a plain desktop style: square-ish checkboxes on the left instead of pill switches,
+  small uppercase section titles with a rule, tighter rows, a status dot in the bottom bar, and the logo in the tab
+  bar. The "Classic menu" link is gone from the tab bar; the advanced window is under Settings, About.
+- **Changed** `lib/ModernUI.ahk`: handlers for every new control, Natro script variables the page needs
+  (`ModernUI.Globals`: Wind Shrine items, Beesmas), Slider and text Edit support, and `visible` in the snapshot so
+  the page hides what the classic window hides.
+- **Tests:** `tests/ModernUI.test.ahk` now builds every Boost/Quests/Planters/Settings control with its real Natro
+  type and checks a few in each tab. 45 checks pass on 32-bit and 64-bit. Rebuilt `Adaption.exe` starts with only the
+  new menu and closes cleanly.
+- **Still opens a classic dialog:** Auto Field Boost settings, boosted-field picker, hotkeys, reset field defaults,
+  planter timers and some warnings.
+
 ### Phase 2, part 3: the new menu opens by default (2026-12-04)
 - **Changed** startup: the menu you used last opens, and that's the new menu by default. The classic window stays
   hidden while the new menu is open, so only one window is on screen. **New Menu** (classic) and **Classic menu**

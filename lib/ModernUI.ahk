@@ -85,9 +85,106 @@ class ModernUI {
 		m["SnailHealthEdit"] := nm_setSnailHealth
 		m["SnailTimeUpDown"] := nm_SnailTime
 		m["ChickTimeUpDown"] := nm_ChickTime
+		; --- Boost tab ---
+		loop 3
+			m["FB" A_Index "Left"] := m["FB" A_Index "Right"] := nm_FieldBooster
+		m["FieldBoosterMinsUpDown"] := nm_FieldBoosterMins
+		m["BoostChaserCheck"] := nm_BoostChaserCheck
+		m["AutoFieldBoostButton"] := nm_autoFieldBoostGui
+		m["BoostedFieldSelectButton"] := nm_BoostedFieldSelectButton
+		loop 6 {
+			i := A_Index + 1
+			m["HotbarWhile" i] := nm_HotbarWhile
+			m["HotbarTime" i] := nm_HotbarTimeUpDown
+			m["HotbarMax" i] := nm_hotbarMaxUpDown
+		}
+		m["ShrineAdd1"] := m["ShrineAdd2"] := ba_setShrineData
+		m["ShrineLeft"] := m["ShrineRight"] := ba_AddShrineItemButton
+		m["ShrineAddSlot"] := ba_AddShrineItem
+		m["ShrineIndexOption"] := nm_ShrineIndexOption
+		m["ShrineAmount"] := m["ShrineIndex"] := NoHandler ; read when the item is added
+		m["StickerStackCheck"] := nm_StickerStackCheck
+		m["SSMLeft"] := m["SSMRight"] := nm_StickerStackMode
+		m["StickerStackTimer"] := nm_StickerStackTimer
+		m["SSILeft"] := m["SSIRight"] := nm_StickerStackItem
+		m["StickerStackHive"] := m["StickerStackCub"] := m["StickerStackVoucher"] := nm_StickerStackSkins
+		m["StickerStackModeHelp"] := nm_StickerStackModeHelp
+		m["StickerStackItemHelp"] := nm_StickerStackItemHelp
+		m["StickerStackSkinsHelp"] := nm_StickerStackSkinsHelp
+		m["StickerPrinterCheck"] := nm_StickerPrinterCheck
+		m["SPELeft"] := m["SPERight"] := nm_StickerPrinterEgg
+		; --- Quests tab ---
+		for k in ["PolarQuestGatherInterruptCheck", "HoneyQuestCheck", "BrownQuestCheck", "QuestBoostCheck", "QuestGatherMins"]
+			m[k] := nm_saveConfig
+		m["PolarQuestCheck"] := nm_PolarQuestCheck
+		m["BlackQuestCheck"] := nm_BlackQuestCheck
+		m["BuckoQuestCheck"] := m["BuckoQuestGatherInterruptCheck"] := nm_BuckoQuestCheck
+		m["RileyQuestCheck"] := m["RileyQuestGatherInterruptCheck"] := nm_RileyQuestCheck
+		m["QGRBLeft"] := m["QGRBRight"] := nm_QuestGatherReturnBy
+		; --- Settings tab (the classic window's theme/transparency/always-on-top and "Reset All" are left out) ---
+		for k in ["HiveSlot", "PublicFallback", "NewWalk", "ConvertMins", "DisableToolUse"]
+			m[k] := nm_saveConfig
+		m["HiveBees"] := nm_HiveBees
+		m["CMLeft"] := m["CMRight"] := nm_ClaimMethod
+		m["ResetFieldDefaultsButton"] := nm_ResetFieldDefaultGUI
+		m["KeyDelay"] := nm_saveKeyDelay
+		m["TestReconnectButton"] := nm_testReconnect
+		m["PrivServer"] := nm_ServerLink
+		m["RMLeft"] := m["RMRight"] := nm_ReconnectMethod
+		m["ReconnectInterval"] := nm_setReconnectInterval
+		m["ReconnectHour"] := nm_setReconnectHour
+		m["ReconnectMin"] := nm_setReconnectMin
+		m["RefreshDetectedApplication"] := nm_UpdateDetectedApplication
+		m["MoveSpeedNum"] := nm_moveSpeed
+		m["MMLeft"] := m["MMRight"] := nm_MoveMethod
+		m["STLeft"] := m["STRight"] := nm_SprinklerType
+		m["CBLeft"] := m["CBRight"] := nm_ConvertBalloon
+		m["RCLeft"] := m["RCRight"] := nm_ReleaseChannel
+		m["HotkeyGUI"] := nm_HotkeyGUI ; Misc tab: opens the hotkey window
+		; --- Planters tab: mode ---
+		m["PlanterMode"] := ba_planterSwitch
+		m["TimersButton"] := ba_showPlanterTimers
+		; automatic mode
+		m["NPLeft"] := m["NPRight"] := nm_NectarPreset
+		loop 5 {
+			m["NP" A_Index "Left"] := m["NP" A_Index "Right"] := nm_NectarPriority
+			m["N" A_Index "minPercentUpDown"] := nm_NectarMinPercent
+		}
+		m["AutomaticHarvestInterval"] := ba_AutoHarvestSwitch_
+		m["HarvestFullGrown"] := ba_HarvestFullGrownSwitch_
+		m["gotoPlanterField"] := ba_gotoPlanterFieldSwitch_
+		m["gatherFieldSipping"] := ba_gatherFieldSippingSwitch_
+		m["HarvestInterval"] := ba_harvestInterval
+		m["MaxAllowedPlanters"] := ba_maxAllowedPlantersSwitch
+		for k in ["PlasticPlanterCheck", "CandyPlanterCheck", "BlueClayPlanterCheck", "RedClayPlanterCheck", "TackyPlanterCheck"
+			, "PesticidePlanterCheck", "HeatTreatedPlanterCheck", "HydroponicPlanterCheck", "PetalPlanterCheck", "PlanterOfPlentyCheck"
+			, "PaperPlanterCheck", "TicketPlanterCheck"
+			, "DandelionFieldCheck", "SunflowerFieldCheck", "MushroomFieldCheck", "BlueFlowerFieldCheck", "CloverFieldCheck"
+			, "SpiderFieldCheck", "StrawberryFieldCheck", "BambooFieldCheck", "PineappleFieldCheck", "StumpFieldCheck"
+			, "CactusFieldCheck", "PumpkinFieldCheck", "PineTreeFieldCheck", "RoseFieldCheck", "MountainTopFieldCheck"
+			, "CoconutFieldCheck", "PepperFieldCheck", "ConvertFullBagHarvest", "GatherPlanterLoot"]
+			m[k] := nm_saveConfig
+		; manual mode: 3 slots x 9 cycles
+		loop 3 {
+			s := A_Index
+			loop 9
+				for k in ["Planter", "Field", "Glitter", "AutoFull"]
+					m["MSlot" s "Cycle" A_Index k] := mp_SaveConfig
+			m["MSlot" s "Left"] := %"mp_Slot" s "ChangeLeft"%
+			m["MSlot" s "Right"] := %"mp_Slot" s "ChangeRight"%
+			m["MPuffMode" s] := m["MPlanterGather" s] := mp_SaveConfig
+		}
+		m["MPuffModeA"] := mp_MPuffMode
+		m["MPlanterGatherA"] := mp_MPlanterGatherSwitch_
+		m["MConvertFullBagHarvest"] := m["MGatherPlanterLoot"] := mp_SaveConfig
+		m["MHILeft"] := m["MHIRight"] := nm_MHarvestInterval
 		return m
 		LowBeesHandler(name, c) => lowBees(name, c, "")
+		NoHandler(*) => 0
 	}
+
+	; Script variables (not controls) the page needs to show, e.g. which item a Wind Shrine slot holds.
+	static Globals := ["ShrineItem1", "ShrineItem2", "AddShrineItem", "beesmasActive"]
 
 	; Read-only labels sent to the page, mapped to the control whose Enabled state locks them.
 	static Displays() {
@@ -107,8 +204,28 @@ class ModernUI {
 			, "BeesmasGroupBox", "BeesmasGatherInterruptCheck", "SnailTimeText", "SnailTimeUpDown", "ChickTimeText", "ChickTimeUpDown"
 			, "KingBeetleAmuletModeText", "KingBeetleAmuletMode", "ShellAmuletModeText", "ShellAmuletMode"
 			, "SnailHealthText", "SnailHealthEdit", "ChickHealthText", "ChickHealthEdit"
-			, "BlenderData1", "BlenderAdd1", "BlenderData2", "BlenderAdd2", "BlenderData3", "BlenderAdd3")
+			, "BlenderData1", "BlenderAdd1", "BlenderData2", "BlenderAdd2", "BlenderData3", "BlenderAdd3"
+			; Boost
+			, "FieldBooster1", "FB1Left", "FieldBooster2", "FB2Left", "FieldBooster3", "FB3Left", "FieldBoosterMins", "FieldBoosterMinsUpDown"
+			, "ShrineData1", "ShrineAdd1", "ShrineData2", "ShrineAdd2"
+			, "StickerStackModeText", "SSMLeft", "StickerStackItem", "SSILeft", "StickerPrinterEgg", "SPELeft"
+			; Quests
+			, "QuestGatherReturnBy", "QGRBLeft", "PolarQuestProgress", "PolarQuestCheck", "HoneyQuestProgress", "HoneyQuestCheck"
+			, "BlackQuestProgress", "BlackQuestCheck", "BrownQuestProgress", "BrownQuestCheck"
+			, "BuckoQuestProgress", "BuckoQuestCheck", "RileyQuestProgress", "RileyQuestCheck"
+			; Settings
+			, "ClaimMethod", "CMLeft", "ReconnectMethod", "RMLeft", "DetectedApplicationText", "RefreshDetectedApplication"
+			, "MoveMethod", "MMLeft", "SprinklerType", "STLeft", "ConvertBalloon", "CBLeft", "ReleaseChannel", "RCLeft"
+			; Planters
+			, "NPreset", "NPLeft", "MHarvestInterval", "MHILeft"
+			, "MSlot1CycleNo", "MSlot1Left", "MSlot2CycleNo", "MSlot2Left", "MSlot3CycleNo", "MSlot3Left")
 			m[k] := v
+		loop 5
+			m["N" A_Index "priority"] := "NP" A_Index "Left", m["N" A_Index "minPercent"] := "N" A_Index "minPercentUpDown"
+		loop 6 {
+			i := A_Index + 1
+			m["HBText" i] := "HotbarWhile" i, m["HBTimeText" i] := "HotbarTime" i, m["HBConditionText" i] := "HotbarMax" i
+		}
 		return m
 	}
 
@@ -254,10 +371,17 @@ class ModernUI {
 					}
 			case "CheckBox":
 				c.Value := value ? 1 : 0
-			case "UpDown", "Edit":
+			case "UpDown", "Slider":
 				if !IsNumber(value) || (value < 0)
 					return this.Push(true)
 				c.Value := Integer(value)
+			case "Edit":
+				if ControlGetStyle(c) & 0x2000 { ; ES_NUMBER
+					if !IsNumber(value) || (value < 0)
+						return this.Push(true)
+					c.Value := Integer(value)
+				} else
+					c.Value := SubStr(String(value), 1, 2000)
 			default:
 				return this.Push(true)
 		}
@@ -292,30 +416,33 @@ class ModernUI {
 			try c := MainGui[name]
 			catch
 				continue
-			o := Map("enabled", c.Enabled ? 1 : 0)
+			o := Map("enabled", c.Enabled ? 1 : 0, "visible", c.Visible ? 1 : 0)
 			switch c.Type {
-				case "CheckBox", "UpDown": o["value"] := c.Value
-				case "Button": o["value"] := ""
-				default: o["value"] := c.Text
+				case "CheckBox", "UpDown", "Slider": o["value"] := c.Value
+				default: o["value"] := c.Text ; Buttons send their caption (e.g. "Auto Field Boost [ON]")
 			}
 			if (c.Type = "DDL")
 				o["options"] := ControlGetItems(c)
 			controls[name] := o
 		}
 		for name, driver in this.Displays() {
-			try controls[name] := Map("value", MainGui[name].Text, "enabled", MainGui[driver].Enabled ? 1 : 0)
+			try controls[name] := Map("value", MainGui[name].Text, "enabled", MainGui[driver].Enabled ? 1 : 0
+				, "visible", MainGui[name].Visible ? 1 : 0)
 		}
 		hk(n) {
 			try return %n%
 			return ""
 		}
+		globals := Map()
+		for n in this.Globals
+			globals[n] := hk(n)
 		return Map("type", "state", "name", ForkName, "version", VersionID
 			, "status", MainGui["state"].Text, "currentField", MainGui["CurrentField"].Text
 			, "canStart", MainGui["StartButton"].Enabled ? 1 : 0
 			, "canPause", MainGui["PauseButton"].Enabled ? 1 : 0
 			, "canStop", MainGui["StopButton"].Enabled ? 1 : 0
 			, "hotkeys", Map("start", hk("StartHotkey"), "pause", hk("PauseHotkey"), "stop", hk("StopHotkey"))
-			, "controls", controls)
+			, "controls", controls, "globals", globals)
 	}
 
 	static Push(force := false) {

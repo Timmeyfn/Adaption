@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Part of Adaption, a fork of Natro Macro. GPL-3.0. See LICENSE.md and FORK_NOTICE.md. -->
+<!-- Part of Adaption. GPL-3.0, see LICENSE.md. -->
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -9,33 +9,23 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <!-- top tab bar -->
   <nav class="tabs" id="tabs"><img class="brand" src="logo.png" alt="Adaption"></nav>
 
   <div class="body">
-    <!-- per-tab icon rail -->
     <aside class="rail" id="rail"></aside>
-    <!-- tab content -->
     <main class="content" id="content"></main>
   </div>
 
-  <!-- bottom bar -->
   <footer class="footer">
-    <div class="info">
-      <div class="kv"><b>Status</b><span id="statusText">Connecting…</span></div>
-      <div class="kv"><b>Field</b><span id="currentField">—</span></div>
-    </div>
-    <div class="actions">
-      <button class="act act-start" id="btnStart" disabled>
-        <svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg>Start<kbd id="hkStart">F1</kbd></button>
-      <button class="act" id="btnPause" disabled>
-        <svg viewBox="0 0 16 16"><path d="M4 2.5h3v11H4zM9 2.5h3v11H9z"/></svg>Pause<kbd id="hkPause">F2</kbd></button>
-      <button class="act" id="btnStop" disabled>
-        <svg viewBox="0 0 16 16"><path d="M3.5 3.5h9v9h-9z"/></svg>Stop<kbd id="hkStop">F3</kbd></button>
-      <span class="spacer"></span>
-      <button class="link" id="openClassic" title="Open the classic Natro-style menu">Classic menu</button>
-      <span class="ver" id="version">Adaption</span>
-    </div>
+    <div class="kv"><b>Status</b><span><i class="dot" id="statusDot"></i><span id="statusText">Connecting…</span></span></div>
+    <div class="kv"><b>Field</b><span id="currentField">—</span></div>
+    <span class="spacer"></span>
+    <button class="act act-start" id="btnStart" disabled>
+      <svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg>Start<kbd id="hkStart">F1</kbd></button>
+    <button class="act" id="btnPause" disabled>
+      <svg viewBox="0 0 16 16"><path d="M4 2.5h3v11H4zM9 2.5h3v11H9z"/></svg>Pause<kbd id="hkPause">F2</kbd></button>
+    <button class="act" id="btnStop" disabled>
+      <svg viewBox="0 0 16 16"><path d="M3.5 3.5h9v9h-9z"/></svg>Stop<kbd id="hkStop">F3</kbd></button>
   </footer>
 
   <div class="toast hidden" id="toast"></div>
