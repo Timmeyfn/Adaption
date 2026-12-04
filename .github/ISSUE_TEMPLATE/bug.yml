@@ -1,5 +1,5 @@
 name: 🐞 Bug Report
-description: Report an issue or error message in Natro Macro.
+description: Report an issue or error message in Adaption (a fork of Natro Macro).
 labels: ["bug", "needs triage"]
 
 body:
@@ -10,7 +10,7 @@ body:
         Thank you for reporting a bug! Use the sections below to submit a bug report.
 
         - All bug reports are welcome - we want to fix them!
-        - Natro Macro is maintained by volunteers. Please be patient when waiting for a response.
+        - Adaption is maintained by volunteers. Please be patient when waiting for a response.
         - Remember to include sufficient details and context.
         - If you have multiple bugs to report, please submit them in separate issues.
         - We accept pull requests. If you know how to fix it - go ahead!
@@ -57,8 +57,8 @@ body:
 
   - type: input
     attributes:
-      label: Natro Macro version
-      description: What version of Natro Macro were you using?
+      label: Adaption version
+      description: What version of Adaption were you using?
     validations:
       required: true
 

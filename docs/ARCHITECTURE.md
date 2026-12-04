@@ -142,7 +142,7 @@ adds a learned detector.
 
 | Variable | Used by |
 |---|---|
-| `ForkName` | Placeholder for the fork's display name (not wired into the GUI yet) |
+| `ForkName` (`"Adaption"`) | Main window title (including the "Loading %" title) and the update dialog |
 | `ForkRepo` (`"Timmeyfn/revolution-macro"`) | Auto-update, the GitHub buttons, Report Bug / Make Suggestion, and the fork entry in Credits |
 
 Changes made for the fork are marked with a `; [fork]` comment in `natro_macro.ahk`. Search for it to find them all.
@@ -162,8 +162,10 @@ GitHub release with a zip of the macro folder as its first asset.
 
 ## Remaining upstream links
 
-- `DiscordLink()` and the Discord icon still open **Natro's** Discord invite, and so does the debug-log message in `Status.ahk`.
-  They'll be replaced once the fork has its own Discord, or removed.
+- The Discord icon (`ImageDiscordLink`) is **hidden**, and the Natro invite was removed from the debug-log message in
+  `Status.ahk`. `DiscordLink()` still holds Natro's invite code. To use your own server, replace that code and remove
+  `Hidden` from the `ImageDiscordLink` picture.
 - The Credits tab loads Natro's contributors from `NatroTeam/.github`, and Beesmas data comes from the same place. Both are kept on purpose.
 - The pattern-import warning recommends `NatroTeam/Paths-Patterns`. Kept, because it's a trusted pattern source.
-- The window title, update dialog and issue templates still say "Natro Macro" until the fork is named.
+- Message boxes and Discord help texts in the helper scripts (for example "This script needs to be run by Natro Macro!"
+  in `Status.ahk` and `background.ahk`) still say "Natro Macro". That's cosmetic and gets changed when those files are next touched.

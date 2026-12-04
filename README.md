@@ -22,7 +22,7 @@ The only official sources are:
 -->
 
 > [!NOTE]
-> **This is a modified fork of Natro Macro**, not an official release. See [FORK_NOTICE.md](FORK_NOTICE.md),
+> **Adaption is a modified fork of Natro Macro**, not an official Natro release. See [FORK_NOTICE.md](FORK_NOTICE.md),
 > [CHANGELOG.md](CHANGELOG.md) for every change, [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for how it works, and
 > [docs/ROADMAP.md](docs/ROADMAP.md) for what's planned. Natro's original README follows below.
 

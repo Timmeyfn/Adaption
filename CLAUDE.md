@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Working rules for this repo: a GPL-3.0 fork of Natro Macro (a Bee Swarm Simulator macro in AutoHotkey v2).
+Working rules for this repo: **Adaption**, a GPL-3.0 fork of Natro Macro (a Bee Swarm Simulator macro in AutoHotkey v2).
 
 ## Read first
 - `docs/ARCHITECTURE.md` covers how everything fits together. Update it when you move, add or remove a part it describes.

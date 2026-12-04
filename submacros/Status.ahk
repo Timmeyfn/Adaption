@@ -2468,7 +2468,7 @@ nm_command(command)
 					str := StrReplace(StrReplace(StrReplace(str, '\', '\\'), '`n', '\n'), '`r', '')
 				}
 				A_Clipboard := str
-				discord.SendEmbed('**Debug Log**\nTo get help with debugging you can join [our discord](https:\/\/discord.gg\/invite\/xbkXjwWh8U)', , str, , , id)
+				discord.SendEmbed('**Debug Log**', , str, , , id) ; [fork] removed Natro Discord invite
 			}
 			DetectHiddenWindows 0
 

@@ -10,13 +10,14 @@ Status: ⬜ not started · 🟨 in progress · ✅ done
 - Fork Natro Macro v1.1.2 with its full git history (`upstream` = NatroTeam/NatroMacro)
 - Add the architecture doc, this roadmap, the changelog, `CLAUDE.md` and the fork notice
 
-## Phase 1: Make the fork its own 🟨
-- [ ] Choose a name for the macro and rename the repo, window title, update dialog, issue templates and README
+## Phase 1: Make the fork its own ✅
+- [x] Name it **Adaption**: window title, update dialog, issue templates, README and fork notice
+- [ ] *(Optional, on GitHub)* Rename the repo to match, then update `ForkRepo` in `lib/ForkInfo.ahk`
 - [x] Repoint auto-update to this fork's releases, and stop quietly when there are none (`lib/ForkInfo.ahk`)
 - [x] Point the GitHub, Report Bug and Make Suggestion buttons at this fork
 - [x] Remove `.github/workflows/discord-*.yml`, and point the issue templates at this fork
 - [x] Add the fork maintainer to the Credits tab, keeping Natro's credits
-- [ ] Replace or remove the Natro Discord links (`DiscordLink()`, the debug-log message in `Status.ahk`)
+- [x] Hide the Natro Discord icon and remove the invite from the debug-log message (bring it back once there's an Adaption Discord)
 
 ## Phase 2: Modern menu ⬜
 - [ ] Prototype a WebView2-hosted HTML/CSS interface inside AHK v2, next to the current GUI

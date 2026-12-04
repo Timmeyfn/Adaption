@@ -6,5 +6,5 @@ Fork identity: one place for the fork's name and GitHub repo.
 Auto-update, the GitHub buttons and the bug/suggestion buttons read from here.
 */
 
-ForkName := "Natro Macro Fork" ; placeholder until the fork's name is chosen
+ForkName := "Adaption" ; display name shown in the window title and update dialog
 ForkRepo := "Timmeyfn/revolution-macro" ; GitHub "owner/repo" for releases and issues

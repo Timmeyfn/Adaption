@@ -1,5 +1,5 @@
 name: 💡 Suggestion
-description: Suggest a new feature or an enhancement to make Natro Macro better.
+description: Suggest a new feature or an enhancement to make Adaption better.
 labels: ["suggestion", "needs triage"]
 
 body:
@@ -10,7 +10,7 @@ body:
         Thank you for your suggestion! Use the sections below to submit a suggestion.
 
         - All suggestions are welcome - we want to implement them!
-        - Natro Macro is maintained by volunteers. Please be patient when waiting for a response.
+        - Adaption is maintained by volunteers. Please be patient when waiting for a response.
         - Remember to include sufficient details and context.
         - If you have multiple features to suggest, please submit them in separate issues.
         - We accept pull requests. If you know how to code it - go ahead!
@@ -37,9 +37,9 @@ body:
   - type: textarea
     id: improve
     attributes:
-      label: How will this improve Natro Macro?
+      label: How will this improve Adaption?
       description: Where would this feature be used and for what purpose?
-      placeholder: Tell us *why* you want this feature. How will it benefit Natro Macro users?
+      placeholder: Tell us *why* you want this feature. How will it benefit Adaption users?
     validations:
       required: true
 

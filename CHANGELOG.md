@@ -6,6 +6,17 @@ Changes that come in from upstream Natro are listed as "Upstream sync" with the 
 
 ## [Unreleased]
 
+### Phase 1, part 2: name it Adaption (2026-12-04)
+- **Changed** `ForkName` to `"Adaption"` (`lib/ForkInfo.ahk`).
+- **Changed** the main window title, the "Loading %" title and the update dialog to use `ForkName`
+  (`submacros/natro_macro.ahk`).
+- **Changed** the Discord icon in the bottom bar to hidden, because it opened Natro's server and Adaption has none yet
+  (`submacros/natro_macro.ahk`).
+- **Removed** the Natro Discord invite from the Discord "Debug Log" message (`submacros/Status.ahk`).
+- **Changed** the issue templates, README banner, `FORK_NOTICE.md` and `CLAUDE.md` to use the name Adaption.
+- Checked that no script finds the main window by its title (they use `natro_macro ahk_class AutoHotkey`), so the
+  rename doesn't break the helper scripts. `natro_macro.ahk` and `Status.ahk` pass `/validate`. Not yet tested in-game.
+
 ### Phase 1, part 1: point the macro at this fork (2026-12-04)
 - **Added** `lib/ForkInfo.ahk` with `ForkName` (placeholder) and `ForkRepo`, so the fork's identity lives in one place.
   It's included from `submacros/natro_macro.ahk`.

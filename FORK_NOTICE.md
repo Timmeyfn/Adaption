@@ -1,6 +1,6 @@
 # Fork notice
 
-This repository is a **modified version of [Natro Macro](https://github.com/NatroTeam/NatroMacro)**,
+**Adaption** is a **modified version of [Natro Macro](https://github.com/NatroTeam/NatroMacro)**,
 copyright © Natro Team, licensed under the **GNU General Public License v3.0** (see [LICENSE.md](LICENSE.md)).
 
 - **Based on:** Natro Macro v1.1.2 (upstream commit `094f9c7`)
