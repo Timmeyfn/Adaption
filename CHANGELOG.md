@@ -6,6 +6,25 @@ Changes that come in from upstream Natro are listed as "Upstream sync" with the 
 
 ## [Unreleased]
 
+### Phase 2, part 1: new menu with the Gather tab (2026-12-04)
+- **Added** a new HTML/CSS menu in a Microsoft Edge WebView2 window, opened with the **New Menu** button on the
+  classic window's bottom bar. It has a dark sidebar layout, a live status bar with Start/Pause/Stop, and the **Gather**
+  tab as three field cards (field, pattern shape/size/reps, shift-lock/invert/drift, camera rotation, gather-until
+  minutes/pack%/return, sprinkler start/distance). The other tabs show a placeholder that opens the classic menu.
+  (`ui/index.html`, `ui/style.css`, `ui/app.js`)
+- **Added** `lib/ModernUI.ahk`, the window and the JSON bridge. Changes are written into the classic GUI's controls and
+  saved by Natro's own handlers, so the classic GUI stays the source of truth and both menus stay in sync (state is
+  pushed to the page every second when it changes). Only allow-listed Gather controls can be changed, and only while
+  the classic GUI has them enabled.
+- **Added** the third-party WebView2 wrapper `lib/WebView2/WebView2.ahk`, `lib/ComVar.ahk` and `lib/Promise.ahk`
+  (thqby/ahk2_lib @ `06aed7a`, MIT) and Microsoft's signed `WebView2Loader.dll` (32-bit and 64-bit, SDK 1.0.3595.46).
+  Sources are listed in `lib/WebView2/README.md`.
+- **Changed** `submacros/natro_macro.ahk`: include `ModernUI.ahk` and add the `ModernUIButton` (`New Menu`) at x215 y260.
+  Both edits are marked `; [fork]`.
+- **Added** `tests/ModernUI.test.ahk`, an end-to-end test of the menu against a stand-in GUI (17 checks, all passing
+  on 32-bit and 64-bit AHK), and git-ignored its output (`tests/.webview2/`, `tests/*.log`).
+- Not yet tested with the real macro running in-game.
+
 ### Phase 1, part 2: name it Adaption (2026-12-04)
 - **Changed** `ForkName` to `"Adaption"` (`lib/ForkInfo.ahk`).
 - **Changed** the main window title, the "Loading %" title and the update dialog to use `ForkName`

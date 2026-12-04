@@ -19,10 +19,19 @@ Status: ⬜ not started · 🟨 in progress · ✅ done
 - [x] Add the fork maintainer to the Credits tab, keeping Natro's credits
 - [x] Hide the Natro Discord icon and remove the invite from the debug-log message (bring it back once there's an Adaption Discord)
 
-## Phase 2: Modern menu ⬜
-- [ ] Prototype a WebView2-hosted HTML/CSS interface inside AHK v2, next to the current GUI
-- [ ] Two-way bridge: JS → AHK (button clicks, setting changes) and AHK → JS (status, current field)
-- [ ] Move tabs over one at a time (Gather first), keeping `settings\nm_config.ini` as the single source of truth
+## Phase 2: Modern menu 🟨
+- [x] WebView2-hosted HTML/CSS menu next to the classic GUI (`lib/ModernUI.ahk`, `ui/`), opened with the **New Menu** button
+- [x] Two-way bridge: page → AHK (settings, cycle buttons, Start/Pause/Stop) and AHK → page (status, current field, every Gather control)
+- [x] **Gather** tab moved, with the classic GUI kept as the single source of truth (changes go through Natro's own handlers)
+- [x] End-to-end test (`tests/ModernUI.test.ahk`): 17 checks, passing on 32-bit and 64-bit AHK
+- [ ] Test it in-game with the real macro running (locking while running, field defaults when changing fields)
+- [ ] Move **Collect/Kill**
+- [ ] Move **Boost**
+- [ ] Move **Quests**
+- [ ] Move **Planters**
+- [ ] Move **Settings** and **Misc**
+- [ ] Move the Status tab (live stats and graphs)
+- [ ] Setting to open the new menu on startup, and eventually make it the default
 - [ ] Remove the old AHK GUI once every tab has been moved
 
 ## Phase 3: AI detection ⬜

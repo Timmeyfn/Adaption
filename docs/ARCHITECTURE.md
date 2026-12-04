@@ -26,6 +26,7 @@ The macro runs as several separate AutoHotkey processes that talk to each other 
 | StatMonitor | `submacros/StatMonitor.ahk` | main, when the macro starts | Honey/buff stat graphs for the Discord report |
 | Planter Timers | `submacros/PlanterTimers.ahk` | main, from the GUI | Separate planter-timer window |
 | Walk | *generated at runtime* | `nm_createWalk()` | Runs a single path or pattern, then exits (see below) |
+| WebView2 | `msedgewebview2.exe` (Edge runtime) | main, when the **New Menu** is opened | Renders the new menu. The window itself belongs to the main AHK process (see "New menu") |
 
 `CloseScripts()` near the top of `natro_macro.ahk` kills leftover macro processes on startup.
 
@@ -132,9 +133,64 @@ adds a learned detector.
 | `Discord.ahk` | Discord webhook and bot API |
 | `HashFile.ahk` | File hashing (pattern trust check) |
 | `ForkInfo.ahk` | **[fork]** The fork's name and GitHub repo (see below) |
+| `ModernUI.ahk` | **[fork]** The new HTML menu window and its bridge to `MainGui` (see "New menu") |
+| `WebView2/`, `ComVar.ahk`, `Promise.ahk` | **[fork, third-party MIT]** Edge WebView2 wrapper used by `ModernUI.ahk` |
 | `nm_OpenMenu.ahk`, `nm_InventorySearch.ahk` | Open in-game menus, find inventory items |
 | `enum/` | Enum helpers |
 | `data/memorymatch.ahk` | Memory-match game data |
+
+## New menu (`lib/ModernUI.ahk` + `ui/`)
+
+The **New Menu** button on the classic window's bottom bar (`ModernUIButton`, next to Stop) opens a second window
+that hosts an HTML/CSS page in **Microsoft Edge WebView2**.
+
+```
+ui/index.html, style.css, app.js        <- the page (served as https://adaption.example/ from the ui\ folder)
+        |  chrome.webview.postMessage(JSON)          ^  PostWebMessageAsJson(snapshot)
+        v                                            |
+lib/ModernUI.ahk  ---- sets MainGui control ---->  Natro handler (nm_saveConfig, nm_FieldSelect1, ...)
+                  <--- reads MainGui controls ---  (every 1 s, sent only if something changed)
+```
+
+- **The classic GUI is still the source of truth.** ModernUI never writes `nm_config.ini` itself. For each change it
+  sets the matching `MainGui` control and then calls the **same handler** Natro attaches to that control, so saving
+  and side effects (for example choosing a field loading that field's defaults) behave exactly as in the classic menu.
+- **Allow-list:** only the controls in `ModernUI.Handlers()` can be changed, and only while `MainGui` has them enabled.
+  Natro disables them while the macro runs, and the page shows them locked.
+- **Start / Pause / Stop** call `start()`, `nm_Pause()` and `stop()`, but only when the matching classic button is enabled.
+- **Protocol (JSON):**
+
+  | Direction | Message |
+  |---|---|
+  | page → AHK | `{type:"ready"}` (page loaded, AHK starts sending state) |
+  | page → AHK | `{type:"set", name:"<MainGui control name>", value}` (DropDownList / CheckBox / UpDown / Edit) |
+  | page → AHK | `{type:"click", name:"FRD1Right"}` (the `‹ ›` cycle buttons) |
+  | page → AHK | `{type:"action", name:"start" \| "pause" \| "stop"}` and `{type:"classic"}` (show the classic window) |
+  | AHK → page | `{type:"state", name, version, status, currentField, canStart, canPause, canStop, fields:[3 × {Control: {value, enabled, options?}}]}` |
+
+- **Gather tab is the only tab moved so far.** The other sidebar tabs show a "use the classic menu" placeholder.
+- **WebView2 profile data** lives in `settings\webview2` (git-ignored). DevTools and the right-click menu are off.
+- **Browser preview:** opening `ui/index.html` in a normal browser, served over http (for example
+  `python -m http.server --directory ui`), shows demo data so the page can be designed without running the macro.
+- **Library:** `lib/WebView2/WebView2.ahk` with `lib/ComVar.ahk` and `lib/Promise.ahk` from thqby/ahk2_lib (MIT), plus
+  Microsoft's signed `WebView2Loader.dll` for 32-bit and 64-bit. Versions and sources are in `lib/WebView2/README.md`.
+  `WebView2.ahk` includes `..\ComVar.ahk` relative to the current `#Include` directory, which is why `ModernUI.ahk`
+  switches the include directory to `lib\WebView2` around that include.
+- **Requires** the Edge WebView2 Runtime, which is built into Windows 11 and most Windows 10 installs. If it's missing,
+  the new menu shows an error and the classic menu keeps working.
+
+### Tests
+
+`tests/ModernUI.test.ahk` is an end-to-end test of the menu. It needs no Roblox and doesn't touch settings. It builds a
+stand-in `MainGui` with the Gather control names, stubs the Natro handlers, opens the real page in WebView2, clicks
+inside it with JavaScript, and checks the AHK side (17 checks, including the lock and the allow-list).
+
+```
+submacros\AutoHotkey32.exe /ErrorStdOut tests\ModernUI.test.ahk
+submacros\AutoHotkey64.exe /ErrorStdOut tests\ModernUI.test.ahk
+```
+
+The exit code is 0 when everything passes. Results are written to `tests\ModernUI.test.log`.
 
 ## Fork identity (`lib/ForkInfo.ahk`)
 

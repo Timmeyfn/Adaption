@@ -45,3 +45,7 @@ lib-cov
 /coverage
 /test/test-apps/*/dist
 MMScreenshots/*
+
+# [fork] ModernUI test output
+tests/.webview2/
+tests/*.log

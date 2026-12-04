@@ -1,0 +1,74 @@
+<!doctype html>
+<!-- Part of Adaption, a fork of Natro Macro. GPL-3.0. See LICENSE.md and FORK_NOTICE.md. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Adaption</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M16 2 28 9v14l-12 7L4 23V9z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>
+        <path d="M16 9.5 22 13v6l-6 3.5-6-3.5v-6z" fill="currentColor"/>
+      </svg>
+      <div>
+        <div class="brand-name" id="brandName">Adaption</div>
+        <div class="brand-version" id="brandVersion">v—</div>
+      </div>
+    </div>
+    <nav class="nav" id="nav">
+      <button class="nav-item active" data-tab="gather">Gather</button>
+      <button class="nav-item" data-tab="collect">Collect / Kill</button>
+      <button class="nav-item" data-tab="boost">Boost</button>
+      <button class="nav-item" data-tab="quests">Quests</button>
+      <button class="nav-item" data-tab="planters">Planters</button>
+      <button class="nav-item" data-tab="settings">Settings</button>
+    </nav>
+    <button class="classic-link" id="openClassic">Open classic menu</button>
+    <div class="credit">Based on <span>Natro Macro</span> · GPL-3.0</div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="status">
+        <span class="status-dot" id="statusDot"></span>
+        <div>
+          <div class="status-label">Status</div>
+          <div class="status-text" id="statusText">Connecting…</div>
+        </div>
+      </div>
+      <div class="current">
+        <div class="status-label">Current field</div>
+        <div class="current-text" id="currentField">—</div>
+      </div>
+      <div class="controls">
+        <button class="btn btn-start" id="btnStart" disabled>Start</button>
+        <button class="btn" id="btnPause" disabled>Pause</button>
+        <button class="btn btn-stop" id="btnStop" disabled>Stop</button>
+      </div>
+    </header>
+
+    <section class="view" id="view-gather">
+      <div class="view-head">
+        <h1>Gather</h1>
+        <p>Up to three fields, gathered in rotation. Changes save as you make them.</p>
+      </div>
+      <div class="cards" id="fieldCards"></div>
+    </section>
+
+    <section class="view hidden" id="view-placeholder">
+      <div class="placeholder">
+        <h1 id="placeholderTitle">Coming soon</h1>
+        <p>This tab hasn't been moved to the new menu yet. Its settings are still in the classic menu.</p>
+        <button class="btn" id="placeholderClassic">Open classic menu</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast hidden" id="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>

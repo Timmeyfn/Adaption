@@ -18,7 +18,11 @@ Working rules for this repo: **Adaption**, a GPL-3.0 fork of Natro Macro (a Bee 
 - Mark every edit to upstream files with a `; [fork]` comment so fork changes are easy to find and merge.
 - The fork's name and GitHub repo live in `lib/ForkInfo.ahk` (`ForkName`, `ForkRepo`). Use those, never a hard-coded URL.
 - After editing AHK, syntax-check it: `submacros\AutoHotkey64.exe /ErrorStdOut /validate submacros\natro_macro.ahk` (exit code 0 means OK).
-- New IPC message numbers go above `0x5560`. Add them to the IPC table in `docs/ARCHITECTURE.md`.
+- New IPC message numbers go above `0x5560`.
+- **New menu** (`lib/ModernUI.ahk`, `ui/`): never save settings from the page directly. Route every change through the
+  matching `MainGui` control and its Natro handler, and add the control to `ModernUI.Handlers()`. When you move a tab,
+  extend `tests/ModernUI.test.ahk` and run it with both `AutoHotkey32.exe` and `AutoHotkey64.exe` (exit code 0 = pass).
+- Third-party code goes in `lib/` with its license and source commit recorded (see `lib/WebView2/README.md`). Add them to the IPC table in `docs/ARCHITECTURE.md`.
 - Settings live in `settings\nm_config.ini` (git-ignored). Never commit `settings/`.
 
 ## Licensing
