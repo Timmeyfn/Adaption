@@ -12,6 +12,7 @@ How it works
 - The page is served from the ui\ folder through a WebView2 virtual host (https://adaption.example/).
 - Messages are JSON in both directions:
     page -> AHK  {type:"ready"} | {type:"set", name, value} | {type:"click", name} | {type:"action", name} | {type:"classic"}
+                 | {type:"removeField", slot} | {type:"gatherOn"}
     AHK -> page  {type:"state", ...snapshot of the controls...}
   AHK re-sends the snapshot every second (only when something changed), so edits made in the classic GUI show up too.
 - Only controls listed in ModernUI.Handlers() can be changed, and only while MainGui has them enabled
@@ -349,7 +350,57 @@ class ModernUI {
 				this._Action(msg.Get("name", ""))
 			case "classic":
 				this.ShowClassic()
+			case "removeField":
+				this.RemoveField(msg.Get("slot", 0))
+			case "gatherOn":
+				this.SetGatherOff(false)
+				this.Push(true)
 		}
+	}
+
+	; ---- gathering on/off and removing fields ----
+	; Natro always gathers in field 1. Removing the last field turns gathering off instead (settings\adaption.ini,
+	; [Gather] Off); nm_GoGather skips gathering while it's off. Adding a field turns it back on.
+	static _gatherOff := ""
+	static GatherOff() {
+		if (this._gatherOff = "")
+			try this._gatherOff := IniRead(this.IniFile, "Gather", "Off", 0) = 1
+			catch
+				this._gatherOff := false
+		return this._gatherOff
+	}
+	static SetGatherOff(off) {
+		this._gatherOff := off ? true : false
+		try IniWrite off ? 1 : 0, this.IniFile, "Gather", "Off"
+	}
+
+	; Removes gather field n. The fields after it move up one place and keep their own settings
+	; (through Natro's Copy/Paste gather settings), and the last one becomes None.
+	static RemoveField(n) {
+		if !IsInteger(n) || (n < 1) || (n > 3) || !MainGui["FieldName" n].Enabled
+			return this.Push(true)
+		last := 1
+		loop 2
+			if (MainGui["FieldName" (A_Index + 1)].Text != "None")
+				last := A_Index + 1
+		if (n > last)
+			return this.Push(true)
+		if (last = 1) {
+			this.SetGatherOff(true)
+			return this.Push(true)
+		}
+		saved := ClipboardAll()
+		try loop last - n {
+			j := n + A_Index - 1
+			nm_CopyGatherSettings(MainGui["CopyGather" (j + 1)])
+			nm_PasteGatherSettings(MainGui["PasteGather" j])
+		}
+		A_Clipboard := saved
+		MainGui["FieldName" last].Text := "None"
+		%"nm_FieldSelect" last%(MainGui["FieldName" last])
+		if (n = 1)
+			nm_FieldSelect1() ; refresh the current field label
+		this.Push(true)
 	}
 
 	static _Control(name) {
@@ -442,7 +493,7 @@ class ModernUI {
 			, "canPause", MainGui["PauseButton"].Enabled ? 1 : 0
 			, "canStop", MainGui["StopButton"].Enabled ? 1 : 0
 			, "hotkeys", Map("start", hk("StartHotkey"), "pause", hk("PauseHotkey"), "stop", hk("StopHotkey"))
-			, "controls", controls, "globals", globals)
+			, "controls", controls, "globals", globals, "gatherOff", this.GatherOff() ? 1 : 0)
 	}
 
 	static Push(force := false) {

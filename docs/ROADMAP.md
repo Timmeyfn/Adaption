@@ -23,7 +23,7 @@ Status: ⬜ not started · 🟨 in progress · ✅ done
 - [x] WebView2-hosted HTML/CSS menu next to the classic GUI (`lib/ModernUI.ahk`, `ui/`), opened with the **New Menu** button
 - [x] Two-way bridge: page → AHK (settings, cycle buttons, Start/Pause/Stop) and AHK → page (status, current field, every Gather control)
 - [x] **Gather** tab moved, with the classic GUI kept as the single source of truth (changes go through Natro's own handlers)
-- [x] End-to-end test (`tests/ModernUI.test.ahk`): 45 checks, passing on 32-bit and 64-bit AHK
+- [x] End-to-end test (`tests/ModernUI.test.ahk`): 49 checks, passing on 32-bit and 64-bit AHK
 - [x] Cleaner layout: compact light window (dark follows Windows), top tabs with icons, a left icon rail per tab with a
       round **+** to add a field, one-line field rows with an editor that folds open, and a bottom bar with Status,
       Field and Start/Pause/Stop showing the user's hotkeys. Adaption's own look, not a copy of Revolution's
@@ -33,6 +33,8 @@ Status: ⬜ not started · 🟨 in progress · ✅ done
 - [x] Move **Quests**
 - [x] Move **Planters** (manual and automatic)
 - [x] Move **Settings** (Misc: hotkeys only so far)
+- [x] Layout like Revolution's: top tabs, page list, pill sub-pages, one card per setting, search
+- [x] Remove any gather field (removing the last one turns gathering off)
 - [ ] Replace the classic dialogs the new menu still opens (Auto Field Boost, hotkeys, planter timers)
 - [ ] Move the Status tab (live stats and graphs)
 - [x] Open the new menu on startup by default (the menu used last opens), with only one menu on screen at a time

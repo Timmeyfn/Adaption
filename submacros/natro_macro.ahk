@@ -16314,6 +16314,10 @@ nm_GoGather(){
 		, BlackQuestCheck, BrownQuestCheck, BuckoQuestCheck, RileyQuestCheck, PolarQuestCheck
 		, BlackQuestComplete, BrownQuestComplete, BuckoQuestComplete, RileyQuestComplete, PolarQuestComplete
 
+	if ModernUI.GatherOff() { ; [fork] gathering turned off in the new menu (all fields removed)
+		Sleep 1000
+		return
+	}
 	;VICIOUS BEE
 	if nm_NightInterrupt()
 		return

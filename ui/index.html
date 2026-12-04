@@ -9,25 +9,34 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <nav class="tabs" id="tabs"><img class="brand" src="logo.png" alt="Adaption"></nav>
+  <nav class="tabs" id="tabs">
+    <span class="spacer"></span>
+    <button class="search-btn" id="btnSearch" title="Search settings (Ctrl+F)">
+      <svg viewBox="0 0 24 24"><path d="M10.5 4a6.5 6.5 0 1 1 0 13a6.5 6.5 0 0 1 0-13zM15.5 15.5 20 20"/></svg></button>
+  </nav>
 
-  <div class="body">
-    <aside class="rail" id="rail"></aside>
-    <main class="content" id="content"></main>
-  </div>
+  <div class="body" id="body"></div>
 
   <footer class="footer">
-    <div class="kv"><b>Status</b><span><i class="dot" id="statusDot"></i><span id="statusText">Connecting…</span></span></div>
-    <div class="kv"><b>Field</b><span id="currentField">—</span></div>
-    <span class="spacer"></span>
-    <button class="act act-start" id="btnStart" disabled>
-      <svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg>Start<kbd id="hkStart">F1</kbd></button>
-    <button class="act" id="btnPause" disabled>
-      <svg viewBox="0 0 16 16"><path d="M4 2.5h3v11H4zM9 2.5h3v11H9z"/></svg>Pause<kbd id="hkPause">F2</kbd></button>
-    <button class="act" id="btnStop" disabled>
-      <svg viewBox="0 0 16 16"><path d="M3.5 3.5h9v9h-9z"/></svg>Stop<kbd id="hkStop">F3</kbd></button>
+    <div class="cell"><b>Status</b><span class="val"><i class="dot" id="statusDot"></i><span id="statusText">Connecting…</span></span></div>
+    <div class="cell"><b>Field</b><span class="val" id="currentField">—</span></div>
+    <div class="actions">
+      <button class="act act-start" id="btnStart" disabled>
+        <svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg>Start<kbd id="hkStart">F1</kbd></button>
+      <button class="act" id="btnPause" disabled>
+        <svg viewBox="0 0 16 16"><path d="M4 2.5h3v11H4zM9 2.5h3v11H9z"/></svg>Pause<kbd id="hkPause">F2</kbd></button>
+      <button class="act" id="btnStop" disabled>
+        <svg viewBox="0 0 16 16"><path d="M3.5 3.5h9v9h-9z"/></svg>Stop<kbd id="hkStop">F3</kbd></button>
+    </div>
+    <div class="cell"><b id="appName">Adaption</b><span class="val" id="appVersion"></span>
+      <button class="gear" id="btnAdvanced" title="Advanced window (webhooks, stats)">
+        <svg viewBox="0 0 24 24"><path d="M12 9a3 3 0 1 1 0 6a3 3 0 1 1 0-6zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg></button></div>
   </footer>
 
+  <div class="search hidden" id="search">
+    <input id="searchInput" type="text" placeholder="Search settings" spellcheck="false" autocomplete="off">
+    <div class="results" id="searchResults"></div>
+  </div>
   <div class="toast hidden" id="toast"></div>
   <script src="app.js"></script>
 </body>

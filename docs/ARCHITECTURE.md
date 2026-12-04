@@ -170,7 +170,8 @@ lib/ModernUI.ahk  ---- sets MainGui control ---->  Natro handler (nm_saveConfig,
   | page → AHK | `{type:"set", name:"<MainGui control name>", value}` (DropDownList / CheckBox / UpDown / Edit / Slider) |
   | page → AHK | `{type:"click", name:"FRD1Right"}` (classic Buttons: the `‹ ›` cycle buttons and buttons that open a classic dialog) |
   | page → AHK | `{type:"action", name:"start" \| "pause" \| "stop"}` and `{type:"classic"}` (show the classic window) |
-  | AHK → page | `{type:"state", name, version, status, currentField, canStart, canPause, canStop, hotkeys:{start,pause,stop}, controls:{Name: {value, enabled, visible, options?}}, globals:{Name: value}}` |
+  | page → AHK | `{type:"removeField", slot}` (later fields move up; removing the last one turns gathering off) and `{type:"gatherOn"}` |
+  | AHK → page | `{type:"state", name, version, status, currentField, canStart, canPause, canStop, hotkeys:{start,pause,stop}, controls:{Name: {value, enabled, visible, options?}}, globals:{Name: value}, gatherOff}` |
 
   `controls` holds every allow-listed control plus the read-only labels from `ModernUI.Displays()` (for example
   `MondoAction`, `SnailTimeText`, `BlenderData1`). A label's `enabled` comes from the control that drives it, so the
@@ -179,8 +180,9 @@ lib/ModernUI.ahk  ---- sets MainGui control ---->  Natro handler (nm_saveConfig,
   (Wind Shrine items, Beesmas). Edits with the `number` style are sent as numbers, other Edits as text.
 - **Page messages are handled on a timer** (`SetTimer(..., -1)`), not inside the WebView2 callback, because some
   Natro handlers open a MsgBox.
-- **Layout:** top tabs (Gather, Collect, Kill, Boost, Quests, Planters, Settings), a left
-  icon rail that jumps between the current tab's sections, and a bottom bar with Status, Field and Start/Pause/Stop.
+- **Layout:** top tabs (Gather, Collect, Planters, Status, Tools, Settings) and a search button. Gather has an icon
+  rail with a round **+**; the other tabs have a list of pages. A page can have pill sub-pages. Every setting is its
+  own card. The bottom bar shows Status and Field, then Start/Pause/Stop and the advanced-window button.
   `ui/app.js` builds each tab from small widgets (`toggle`, `cycle`, `stepper`, `number`, `text`, `select`, `button`), each
   tied to a `MainGui` control name through `data-ctl` / `data-click`.
 - **Moved so far:** Gather, Collect, Kill, Boost, Quests, Planters and Settings. Status/stats, webhooks and a few

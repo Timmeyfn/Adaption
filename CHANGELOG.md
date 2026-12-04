@@ -6,6 +6,25 @@ Changes that come in from upstream Natro are listed as "Upstream sync" with the 
 
 ## [Unreleased]
 
+### Phase 2, part 5: new menu layout, removable fields, search (2026-12-04)
+- **Changed** the new menu's layout to work like Revolution's (our own code and graphics, nothing copied):
+  - Tabs are **Gather, Collect, Planters, Status, Tools, Settings**, with a search button on the right.
+  - Gather has an icon rail (Fields, Boosts, Gather Settings) with a round **+** to add a field. The other tabs have a
+    list of pages on the left.
+  - Pages are split into pill sub-pages (for example Bug Run: Settings, Mobs, Vicious Bee, Bosses, Snail & Chick),
+    with ‹ › to step through them.
+  - Every setting is its own card with a switch on the right, and some have a **?** with a short explanation.
+  - Planters shows Automatic / Manual cards while planters are off. Settings has round hive slot buttons (6 to 1).
+  - The bottom bar has two rows: Status and Field, then Start/Pause/Stop and a button for the advanced window.
+- **Added** search (button or Ctrl+F): it finds any setting by name and jumps to its tab, page and pill.
+- **Added** removing any gather field, including field 1. The fields after it move up and keep their own settings
+  (through Natro's Copy/Paste gather settings). Removing the last field turns gathering off (`settings\adaption.ini`,
+  `[Gather] Off`), and **+** turns it back on. While it's off, `nm_GoGather` skips gathering, including quest and
+  planter gathering (`submacros/natro_macro.ahk`, one `; [fork]` block; `lib/ModernUI.ahk`: `GatherOff`,
+  `SetGatherOff`, `RemoveField`, and the `removeField` / `gatherOn` messages).
+- **Tests:** 49 checks pass on 32-bit and 64-bit, including removing fields 2 and 1, gathering off/on, and search.
+  Rebuilt `Adaption.exe` starts with only the new menu and closes cleanly.
+
 ### Phase 2, part 4: Boost, Quests, Planters and Settings in the new menu, and a new look (2026-12-04)
 - **Added** the last four tabs to the new menu, so everyday setup no longer needs the classic window:
   - **Boost:** field booster order and spacing, Boost Chaser, Auto Field Boost, hotbar slots 2-7 (when, how often,

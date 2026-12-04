@@ -25,7 +25,7 @@ global calls := [], results := [], failures := 0
 log(s) => calls.Push(s)
 
 ; ---------- stubs for every Natro handler ModernUI references ----------
-nm_FieldSelect1(c?, *) => log("FieldSelect1:" c.Text)
+nm_FieldSelect1(c?, *) => log("FieldSelect1:" (IsSet(c) ? c.Text : "refresh"))
 nm_FieldSelect2(c?, *) => log("FieldSelect2:" c.Text)
 nm_FieldSelect3(c?, *) => log("FieldSelect3:" c.Text)
 nm_saveConfig(c, *) => log("save:" c.Name "=" (c.Type = "DDL" ? c.Text : c.Value))
@@ -53,6 +53,10 @@ nm_ChickTime(*) => log("chicktime")
 start(*) => log("start")
 stop(*) => log("stop")
 nm_Pause(*) => log("pause")
+; Natro's Copy/Paste gather settings, used to move fields up when one is removed
+copied := Map("field", "")
+nm_CopyGatherSettings(c, *) => (copied["field"] := MainGui["FieldName" SubStr(c.Name, -1)].Text, log("copy:" SubStr(c.Name, -1)))
+nm_PasteGatherSettings(c, *) => (MainGui["FieldName" SubStr(c.Name, -1)].Text := copied["field"], log("paste:" SubStr(c.Name, -1) "=" copied["field"]))
 ; Boost, Quests, Settings and Planters handlers just record "function:control"
 hit(f, c) => log(f ":" (IsObject(c) ? c.Name : ""))
 nm_FieldBooster(c := "", *) => hit(A_ThisFunc, c)
@@ -141,7 +145,7 @@ loop 3 {
 }
 for name, v in texts
 	MainGui.Add("Text", "v" name, v)
-for n in ["BlenderAdd1", "BlenderAdd2", "BlenderAdd3"]
+for n in ["BlenderAdd1", "BlenderAdd2", "BlenderAdd3", "CopyGather1", "CopyGather2", "CopyGather3", "PasteGather1", "PasteGather2", "PasteGather3"]
 	MainGui.Add("Button", "v" n, "Add")
 updown := Map("FieldPatternSize", "1-5 ", "FieldPatternReps", "1-9", "FieldRotateTimes", "1-4", "FieldUntilPack", "1-20", "FieldSprinklerDist", "1-10"
 	, "SnailTime", "1-4", "ChickTime", "1-4", "ChickLevel", "3-25", "FieldBoosterMins", "0-12", "HotbarTime", "1-99999", "HotbarMax", "1-100"
@@ -257,9 +261,18 @@ js("var r=" q('[data-ctl=\"FieldUntilPack1UpDown\"]') "; r.value='50'; r.dispatc
 check("gather: pack slider 50% -> UpDown 10", called("pack:50") && MainGui["FieldUntilPack1"].Text = "50" && MainGui["FieldUntilPack1UpDown"].Value = 10)
 js("var m=" q('[data-ctl=\"FieldUntilMins1\"]') "; m.value='42'; m.dispatchEvent(new Event('change'))")
 check("gather: minutes -> Edit + save", waitFor(() => MainGui["FieldUntilMins1"].Value = "42") && called("save:FieldUntilMins1=42"))
+MainGui["FieldName3"].Text := "Rose"
+ModernUI.Push(true)
 js(q('[data-remove=\"2\"]') ".click()")
-check("gather: remove field 2 -> None", called("FieldSelect2:None") && MainGui["FieldName2"].Text = "None")
-check("gather: removed row is hidden", waitFor(() => js(q('[data-field=\"2\"]') ".classList.contains('hidden')") = "true"))
+check("gather: remove field 2 -> field 3 moves up", called("FieldSelect3:None") && MainGui["FieldName2"].Text = "Rose" && MainGui["FieldName3"].Text = "None")
+check("gather: emptied row is hidden", waitFor(() => js(q('[data-field=\"3\"]') ".classList.contains('hidden')") = "true"))
+js(q('[data-remove=\"1\"]') ".click()")
+check("gather: remove field 1 -> field 2 moves up", called("FieldSelect2:None") && MainGui["FieldName1"].Text = "Rose" && hasCall("FieldSelect1:refresh"))
+js(q('[data-remove=\"1\"]') ".click()")
+check("gather: removing the last field turns gathering off", waitFor(() => ModernUI.GatherOff())
+	&& waitFor(() => js(q('.empty-card') ".classList.contains('hidden')") = "false"))
+js("document.getElementById('railAdd').click()")
+check("gather: + turns gathering back on", waitFor(() => !ModernUI.GatherOff()) && waitFor(() => js(q('[data-field=\"1\"]') ".classList.contains('hidden')") = "false"))
 
 ; --- Collect / Kill ---
 js(q('[data-tab=\"collect\"]') ".click()")
@@ -274,8 +287,7 @@ check("collect: night memory match -> own handler", called("nightmm:1"))
 js(q('[data-click=\"MemoryMatchOptions\"]') ".click()")
 check("collect: Options button -> nm_MemoryMatchOptions", called("mmoptions"))
 check("collect: Beesmas switches locked while inactive", js(q('[data-ctl=\"StockingsCheck\"]') ".disabled") = "true")
-check("collect: Beesmas title from GUI", js(q('#c-beesmas .section-title span') ".textContent") = '"Beesmas (Inactive)"')
-js(q('[data-tab=\"kill\"]') ".click()")
+check("collect: Beesmas pill named from GUI", js(q('.pill[data-pill=\"c-beesmas\"]') ".textContent") = '"Beesmas"')
 js(q('[data-ctl=\"StingerCloverCheck\"]') ".click()")
 check("kill: stinger field -> lowBees(Clover)", called("lowbees:Clover=1"))
 js(q('[data-ctl=\"BugrunSpiderLoot\"]') ".click()")
@@ -289,7 +301,6 @@ check("kill: amulet switch -> nm_saveAmulet + label", called("amulet:KingBeetleA
 	&& waitFor(() => InStr(js(q('[data-ctl=\"KingBeetleAmuletMode\"]') ".closest('.opt').querySelector('.hint').textContent"), "Keep Old")))
 
 ; --- Boost ---
-js(q('[data-tab=\"boost\"]') ".click()")
 js(q('[data-click=\"FB1Right\"]') ".click()")
 check("boost: field booster > -> nm_FieldBooster", called("nm_FieldBooster:FB1Right"))
 js(q('[data-ctl=\"FieldBoosterMinsUpDown\"] [data-step=\"1\"]') ".click()")
@@ -298,7 +309,6 @@ js("var s=" q('select[data-ctl=\"HotbarWhile2\"]') "; s.value='Always'; s.dispat
 check("boost: hotbar slot 2 -> DDL + nm_HotbarWhile", called("nm_HotbarWhile:HotbarWhile2") && MainGui["HotbarWhile2"].Text = "Always")
 
 ; --- Quests ---
-js(q('[data-tab=\"quests\"]') ".click()")
 js(q('[data-ctl=\"PolarQuestCheck\"]') ".click()")
 check("quests: polar quest -> nm_PolarQuestCheck", called("nm_PolarQuestCheck:PolarQuestCheck") && MainGui["PolarQuestCheck"].Value = 1)
 js(q('[data-ctl=\"HoneyQuestCheck\"]') ".click()")
@@ -317,12 +327,17 @@ check("planters: nectar min % -> nm_NectarMinPercent", called("nm_NectarMinPerce
 
 ; --- Settings ---
 js(q('[data-tab=\"settings\"]') ".click()")
-js(q('[data-ctl=\"HiveSlot\"] [data-step=\"-1\"]') ".click()")
+js(q('[data-ctl=\"HiveSlot\"] [data-v=\"5\"]') ".click()")
 check("settings: hive slot -> UpDown + save", called("save:HiveSlot=5") && MainGui["HiveSlot"].Value = 5)
 js("var p=" q('[data-ctl=\"PrivServer\"]') "; p.value='https://www.roblox.com/share?code=abc&type=Server'; p.dispatchEvent(new Event('change'))")
 check("settings: private server text -> Edit + nm_ServerLink", called("nm_ServerLink:PrivServer") && InStr(MainGui["PrivServer"].Text, "code=abc"))
 js(q('[data-click=\"MMRight\"]') ".click()")
 check("settings: move method > -> nm_MoveMethod", called("nm_MoveMethod:MMRight"))
+
+; --- search ---
+js("document.getElementById('btnSearch').click(); var i=document.getElementById('searchInput'); i.value='hive slot'; i.dispatchEvent(new Event('input')); document.querySelector('.result').click()")
+check("search: finds a setting and opens its page", waitFor(() => js(q('.page[data-page=\"s-game\"]') ".classList.contains('hidden')") = "false"
+	&& js(q('.pane[data-pill=\"s-join\"]') ".classList.contains('hidden')") = "false"))
 
 ; --- safety ---
 MainGui["FieldPattern3"].Enabled := false
