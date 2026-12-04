@@ -15,6 +15,9 @@ Working rules for this repo: a GPL-3.0 fork of Natro Macro (a Bee Swarm Simulato
   and search for function names. Don't read it top to bottom.
 - Put new features in **new files** (`lib/` or a new folder such as `ai/` or `ui/`) and hook them into `natro_macro.ahk`
   with as few lines as possible. That keeps merges from upstream Natro manageable.
+- Mark every edit to upstream files with a `; [fork]` comment so fork changes are easy to find and merge.
+- The fork's name and GitHub repo live in `lib/ForkInfo.ahk` (`ForkName`, `ForkRepo`). Use those, never a hard-coded URL.
+- After editing AHK, syntax-check it: `submacros\AutoHotkey64.exe /ErrorStdOut /validate submacros\natro_macro.ahk` (exit code 0 means OK).
 - New IPC message numbers go above `0x5560`. Add them to the IPC table in `docs/ARCHITECTURE.md`.
 - Settings live in `settings\nm_config.ini` (git-ignored). Never commit `settings/`.
 

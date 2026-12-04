@@ -62,7 +62,7 @@ The line numbers below are approximate and match upstream v1.1.2.
 | 1570 | Field default overrides | Per-field default pattern, size and sprinkler settings |
 | 1910 | Manual planters | |
 | 2054 | Declare globals / prepare GUI | Includes `priorityList` (line ~2061) |
-| 2212–2556 | Roblox detection, settings checks, **auto-update** | `nm_AutoUpdateHandler()` (~2371) checks **NatroTeam's** GitHub releases |
+| 2212–2556 | Roblox detection, settings checks, **auto-update** | `nm_AutoUpdateHandler()` (~2372) checks **this fork's** GitHub releases (see below) |
 | 2557–3575 | **Create GUI** | `MainGui` (490×275 window) and tabs: Gather, Collect/Kill, Boost, Quests, Planters, Status, Settings, Misc, Credits |
 | 3576–10563 | GUI functions | Event handlers for each tab, saving settings with `IniWrite` |
 | 10564 | **Main loop** | `nm_Start()` |
@@ -131,15 +131,39 @@ adds a learned detector.
 | `JSON.ahk` | JSON parse/stringify |
 | `Discord.ahk` | Discord webhook and bot API |
 | `HashFile.ahk` | File hashing (pattern trust check) |
+| `ForkInfo.ahk` | **[fork]** The fork's name and GitHub repo (see below) |
 | `nm_OpenMenu.ahk`, `nm_InventorySearch.ahk` | Open in-game menus, find inventory items |
 | `enum/` | Enum helpers |
 | `data/memorymatch.ahk` | Memory-match game data |
 
-## Things in upstream that matter for this fork
+## Fork identity (`lib/ForkInfo.ahk`)
 
-- **Auto-update points at Natro.** `nm_AutoUpdateHandler()` checks `api.github.com/repos/NatroTeam/NatroMacro/releases`,
-  and `submacros/update.bat` would download Natro's release **over this fork**. This has to be repointed or disabled
-  before any release of the fork (tracked in [ROADMAP.md](ROADMAP.md)).
-- **Window title and branding** come from `MainGui := Gui(..., "Natro Macro (Loading 0%)")` and the Credits tab.
-- **`.github/workflows/discord-release.yml` and `discord-star.yml`** post to Natro's Discord using secrets this repo doesn't
-  have, so they'll fail harmlessly until they're removed or replaced.
+`lib/ForkInfo.ahk` is included right after the other libraries at the top of `natro_macro.ahk`. It defines:
+
+| Variable | Used by |
+|---|---|
+| `ForkName` | Placeholder for the fork's display name (not wired into the GUI yet) |
+| `ForkRepo` (`"Timmeyfn/revolution-macro"`) | Auto-update, the GitHub buttons, Report Bug / Make Suggestion, and the fork entry in Credits |
+
+Changes made for the fork are marked with a `; [fork]` comment in `natro_macro.ahk`. Search for it to find them all.
+
+## Auto-update and releasing
+
+1. On startup, `natro_macro.ahk` requests `api.github.com/repos/<ForkRepo>/releases`.
+2. `nm_AutoUpdateHandler()` takes the newest release that has at least one asset (stable releases only, or prereleases too
+   on the Beta channel). If there's none, it does nothing. This fork added that guard because upstream would error on a
+   repo with no releases.
+3. If the release tag (minus the `v`) is newer than `VersionID` (line ~116), the update dialog appears.
+   **Update** runs `submacros/update.bat`, which downloads the **first asset** (a zip), extracts it next to the current
+   folder, and optionally copies settings, patterns and paths across.
+
+**To publish a fork release:** bump `VersionID`, commit, tag `vX.Y.Z` (higher than the previous one), and create a
+GitHub release with a zip of the macro folder as its first asset.
+
+## Remaining upstream links
+
+- `DiscordLink()` and the Discord icon still open **Natro's** Discord invite, and so does the debug-log message in `Status.ahk`.
+  They'll be replaced once the fork has its own Discord, or removed.
+- The Credits tab loads Natro's contributors from `NatroTeam/.github`, and Beesmas data comes from the same place. Both are kept on purpose.
+- The pattern-import warning recommends `NatroTeam/Paths-Patterns`. Kept, because it's a trusted pattern source.
+- The window title, update dialog and issue templates still say "Natro Macro" until the fork is named.

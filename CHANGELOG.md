@@ -6,6 +6,23 @@ Changes that come in from upstream Natro are listed as "Upstream sync" with the 
 
 ## [Unreleased]
 
+### Phase 1, part 1: point the macro at this fork (2026-12-04)
+- **Added** `lib/ForkInfo.ahk` with `ForkName` (placeholder) and `ForkRepo`, so the fork's identity lives in one place.
+  It's included from `submacros/natro_macro.ahk`.
+- **Changed** auto-update to check **this fork's** GitHub releases instead of Natro's, so Update can no longer replace
+  the fork with plain Natro. The path-diff requests in `nm_UpdateButton()` also use the fork's tags (`submacros/natro_macro.ahk`).
+- **Fixed** `nm_AutoUpdateHandler()` erroring when the repo has no releases, or no release with a download.
+  It now does nothing in that case (`submacros/natro_macro.ahk`).
+- **Changed** the GitHub link buttons and the Report Bug / Make Suggestion buttons to open this fork's repo and issues
+  (`submacros/natro_macro.ahk`).
+- **Added** "Timmeyfn (fork)" to the Development list on the Credits tab, after Natro's developers, linking to this repo
+  (`submacros/natro_macro.ahk`).
+- **Removed** `.github/workflows/discord-release.yml` and `discord-star.yml`, which posted to Natro's Discord.
+- **Changed** the issue templates to search this fork's issues and drop the "ask in Natro's Discord" step. Blank
+  issues are now allowed (`.github/ISSUE_TEMPLATE/*`).
+- Every edit in `natro_macro.ahk` is marked `; [fork]`. Checked with `AutoHotkey64.exe /validate` (passes).
+  Not yet tested in-game.
+
 ### Phase 0: Repo setup (2026-12-04)
 - **Added** `FORK_NOTICE.md`, which says this is a modified version of Natro Macro (GPL-3.0 §5a) and credits the Natro Team.
 - **Added** `docs/ARCHITECTURE.md`, a map of how the macro works (processes, IPC messages, main loop, settings,

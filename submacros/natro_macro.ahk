@@ -31,6 +31,7 @@ You should have received a copy of the license along with Natro Macro. If not, p
 #Include "nowUnix.ahk"
 #Include "ErrorHandling.ahk"
 #Include "HashFile.ahk"
+#Include "ForkInfo.ahk" ; [fork] ForkName / ForkRepo
 
 #Warn VarUnset, Off
 
@@ -2381,6 +2382,9 @@ nm_AutoUpdateHandler(req)
 		; determine release channel
 
 		releases := JSON.parse(req.responseText)
+		; [fork] the fork's repo may have no releases yet, so stop quietly
+		if !(releases is Array) || (releases.Length = 0)
+			return
 		for , release in releases
 		{
 			if (
@@ -2395,7 +2399,7 @@ nm_AutoUpdateHandler(req)
 			; should only be here if latest is pre release + on stable channel
 		}
 		if !IsSet(latest_release)
-			latest_release := releases[1] ; should never happen unless we publish 30+ betas
+			return ; [fork] no release with a downloadable asset on this channel; upstream fell back to releases[1], which breaks the update dialog when that release has no assets
 
 		LatestVer := Trim(latest_release["tag_name"], "v")
 		if (VerCompare(VersionID, LatestVer) < 0)
@@ -2513,7 +2517,7 @@ nm_UpdateButton(*)
 		try
 		{
 			wr := ComObject("WinHttp.WinHttpRequest.5.1")
-			wr.Open("GET", "https://api.github.com/repos/NatroTeam/NatroMacro/tags?per_page=100", 1)
+			wr.Open("GET", "https://api.github.com/repos/" ForkRepo "/tags?per_page=100", 1)
 			wr.SetRequestHeader("accept", "application/vnd.github+json")
 			wr.SetRequestHeader("X-GitHub-Api-Version", "2022-11-28")
 			wr.Send()
@@ -2525,7 +2529,7 @@ nm_UpdateButton(*)
 				throw
 
 			wr := ComObject("WinHttp.WinHttpRequest.5.1")
-			wr.Open("GET", "https://api.github.com/repos/NatroTeam/NatroMacro/compare/" base "..." latest_release["tag_name"] , 1)
+			wr.Open("GET", "https://api.github.com/repos/" ForkRepo "/compare/" base "..." latest_release["tag_name"] , 1)
 			wr.SetRequestHeader("accept", "application/vnd.github+json")
 			wr.SetRequestHeader("X-GitHub-Api-Version", "2022-11-28")
 			wr.Send()
@@ -2598,7 +2602,7 @@ TabArr := ["Gather","Collect/Kill","Boost","Quests","Planters","Status","Setting
 (TabCtrl := MainGui.Add("Tab", "x0 y-1 w500 h240 -Wrap", TabArr)).OnEvent("Change", (*) => TabCtrl.Focus())
 SendMessage 0x1331, 0, 20, , TabCtrl ; set minimum tab width
 ; check for update
-try AsyncHttpRequest("GET", "https://api.github.com/repos/NatroTeam/NatroMacro/releases", nm_AutoUpdateHandler
+try AsyncHttpRequest("GET", "https://api.github.com/repos/" ForkRepo "/releases", nm_AutoUpdateHandler ; [fork] check this fork's releases, not Natro's
 , Map("accept", "application/vnd.github+json", "X-GitHub-Api-Version", "2022-11-28"))
 ; open Timers
 if (TimersOpen = 1)
@@ -4405,10 +4409,10 @@ DiscordLink(*){
 	nm_RunDiscord("invite/xbkXjwWh8U")
 }
 GitHubRepoLink(*){
-	Run "https://github.com/NatroTeam/NatroMacro"
+	Run "https://github.com/" ForkRepo ; [fork]
 }
 GitHubReleaseLink(*){
-	Run "https://github.com/NatroTeam/NatroMacro/releases"
+	Run "https://github.com/" ForkRepo "/releases" ; [fork]
 }
 nm_RunDiscord(path){
 	static cmd := Buffer(512), init := (DllCall("shlwapi\AssocQueryString", "Int",0, "Int",1, "Str","discord", "Str","open", "Ptr",cmd.Ptr, "IntP",512),
@@ -9071,10 +9075,10 @@ nm_NightAnnouncementHelp(*){
 	)", "Announce Night Detection", 0x40000
 }
 nm_ReportBugButton(*){
-	Run "https://github.com/NatroTeam/NatroMacro/issues/new?assignees=&labels=bug%2Cneeds+triage&projects=&template=bug.yml"
+	Run "https://github.com/" ForkRepo "/issues/new?template=bug.yml" ; [fork]
 }
 nm_MakeSuggestionButton(*){
-	Run "https://github.com/NatroTeam/NatroMacro/issues/new?assignees=&labels=suggestion%2Cneeds+triage&projects=&template=suggestion.yml"
+	Run "https://github.com/" ForkRepo "/issues/new?template=suggestion.yml" ; [fork]
 }
 blc_mutations(*) {
 	global
@@ -9782,6 +9786,7 @@ nm_ContributorsImage(page:=1, contributors:=""){
 			, ["ninju",0xffe6a157,"727937385274540046"]
 			, ["Dully176",0xff138718,"522940239904243712"]
 			, ["nooby", 0xff915dd5,"https://n-by.me"]
+			, ["Timmeyfn (fork)", 0xfff5a623, "https://github.com/" ForkRepo] ; [fork] fork maintainer
 		]
 
 		testers := [
