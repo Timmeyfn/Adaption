@@ -6,6 +6,11 @@ Changes that come in from upstream Natro are listed as "Upstream sync" with the 
 
 ## [Unreleased]
 
+### Phase 2.5, part 2: find Adaption in Windows search (2026-12-04)
+- **Added** a Start menu shortcut: each launch of `Adaption.exe` makes sure `Adaption.lnk` in the user's Start menu
+  Programs folder points at the exe (and fixes it if the exe was moved), so Adaption shows up in Windows search and
+  the Start menu (`build/launcher.ahk`). Checked with `Get-StartApps`.
+
 ### Phase 2.5, part 1: Adaption.exe and the new logo (2026-12-04)
 - **Added** `build/build.ps1`, `build/BuildTool.cs` and `build/launcher.ahk`. They build `dist\Adaption.exe`, one file
   holding the whole macro: the bundled interpreter with the launcher embedded, every macro file packed inside, Adaption's

@@ -6,6 +6,7 @@ The launcher embedded in Adaption.exe (build/build.ps1 puts it in the exe, it is
    This only happens when the build changed, so later starts are instant. settings\ is never touched.
 2. Starts the macro with the same exe: Adaption.exe /script "<app>\submacros\natro_macro.ahk".
    The macro then starts all of its helper scripts through Adaption.exe as well.
+3. Keeps a Start menu shortcut (Adaption.lnk) pointing at this exe, so Windows search finds Adaption.
 */
 #Requires AutoHotkey v2.0
 #NoTrayIcon
@@ -22,8 +23,22 @@ catch as e {
 	MsgBox "Adaption couldn't unpack its files to:`n" appDir "`n`n" e.Message "`n`nIf Adaption is already running, close it and try again.", "Adaption", 0x10
 	ExitApp 1
 }
+AddStartMenuShortcut()
 Run '"' A_ScriptFullPath '" /script "' appDir '\submacros\natro_macro.ahk"' args, appDir
 ExitApp
+
+; Start menu shortcut, so Adaption shows up in Windows search. Re-pointed if the exe was moved.
+AddStartMenuShortcut() {
+	lnk := A_Programs "\Adaption.lnk"
+	try {
+		if FileExist(lnk) {
+			FileGetShortcut lnk, &target
+			if (target = A_ScriptFullPath)
+				return
+		}
+		FileCreateShortcut A_ScriptFullPath, lnk, A_ScriptDir, , "Adaption, a Bee Swarm Simulator macro", A_ScriptFullPath, , 1
+	}
+}
 
 Unpack(dir) {
 	if !(hRes := DllCall("FindResource", "ptr", 0, "str", "ADAPTION_DATA", "ptr", 10, "ptr"))

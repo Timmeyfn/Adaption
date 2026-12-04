@@ -47,6 +47,7 @@ Ship Adaption as a single `Adaption.exe` with its own name, icon and version inf
 - [x] Tested: first run unpacks and starts the macro, Heartbeat and Status; second run starts in ~0.1 s; a new build
       re-unpacks and keeps settings; the New Menu works from the exe
 - [x] Update button opens the release page when running from the exe
+- [x] Start menu shortcut, so Adaption shows up in Windows search
 - [ ] Test a full run in-game from the exe (background, StatMonitor, PlanterTimers and walk scripts start on Start)
 - [ ] GitHub release workflow that builds the exe and attaches it to the release
 - [ ] In-place exe updater (download the new exe, swap it, restart)

@@ -218,7 +218,9 @@ The exit code is 0 when everything passes. Results are written to `tests\ModernU
    differs from the exe's build id, then runs `Adaption.exe /script "<app>\submacros\natro_macro.ahk"`. Inside the
    macro `A_AhkPath` is `Adaption.exe`, so `exe_path32` / `exe_path64` and every helper script (Heartbeat, Status,
    background, PlanterTimers, walk and validation scripts) run through the same exe.
-4. **Settings** live in `%LOCALAPPDATA%\Adaption\settings` and are never overwritten. The Update button opens the
+4. **Start menu:** the launcher keeps `%APPDATA%\Microsoft\Windows\Start Menu\Programs\Adaption.lnk` pointing at
+   the exe, so Windows search finds Adaption. Delete that shortcut to remove it from search.
+5. **Settings** live in `%LOCALAPPDATA%\Adaption\settings` and are never overwritten. The Update button opens the
    release page in exe mode (`.build` exists in the working folder).
 
 Running from the source folder with `START.bat` still works as before.
