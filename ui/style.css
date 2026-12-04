@@ -32,6 +32,7 @@ svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width:
 
 /* ---------- top tabs ---------- */
 .tabs { display: flex; gap: 2px; padding: 6px 8px 0; background: var(--surface); border-bottom: 1px solid var(--line); }
+.brand { width: 26px; height: 26px; border-radius: 7px; align-self: center; margin: 0 8px 5px 4px; }
 .tab {
   display: flex; align-items: center; gap: 7px; padding: 8px 13px 9px; border: 0; background: none;
   color: var(--muted); cursor: pointer; border-radius: 6px 6px 0 0; position: relative;

@@ -23,7 +23,7 @@ OnMessage(0x5556, nm_SetHeartbeat)
 
 LastRobloxWindow := LastStatusHeartbeat := LastMainHeartbeat := LastBackgroundHeartbeat := nowUnix()
 MacroState := 0
-path := '"' A_AhkPath '" "' A_ScriptDir '\natro_macro.ahk"'
+path := '"' A_AhkPath '" /script "' A_ScriptDir '\natro_macro.ahk"' ; [fork] /script so this also works when A_AhkPath is Adaption.exe
 
 Loop
 {

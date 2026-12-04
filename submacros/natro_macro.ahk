@@ -2181,7 +2181,7 @@ hBitmapsSB["None"] := 0
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 ; SYSTEM TRAY
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-TraySetIcon "nm_image_assets\auryn.ico"
+TraySetIcon "nm_image_assets\adaption.ico" ; [fork] Adaption icon (was auryn.ico)
 A_TrayMenu.Delete()
 A_TrayMenu.Add()
 A_TrayMenu.Add("Open Logs", (*) => ListLines())
@@ -2504,6 +2504,12 @@ nm_NeverButton(*)
 nm_UpdateButton(*)
 {
 	global latest_release, VersionID, UpdateGui
+	; [fork] running from Adaption.exe (its launcher writes .build): the update is a new exe, so open the release page
+	if FileExist(A_WorkingDir "\.build") {
+		UpdateGui.Destroy(), UpdateGui := ""
+		try Run latest_release["html_url"]
+		return
+	}
 	url := latest_release["assets"][1]["browser_download_url"]
 	olddir := A_WorkingDir
 	CopySettings := UpdateGui["CopySettings"].Value

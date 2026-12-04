@@ -201,6 +201,28 @@ submacros\AutoHotkey64.exe /ErrorStdOut tests\ModernUI.test.ahk
 
 The exit code is 0 when everything passes. Results are written to `tests\ModernUI.test.log`.
 
+## Single exe (`build/`)
+
+`powershell -ExecutionPolicy Bypass -File build\build.ps1` builds `dist\Adaption.exe` (about 63 MB):
+
+1. **Pack:** every tracked file except dev-only ones (`docs/`, `tests/`, `build/`, `.github/`, `START.bat`, the stock
+   `AutoHotkey32/64.exe`) goes into one blob: `"ADPK"`, format 1, a 32-character build id (part of a SHA-256 of the
+   contents), a file count, then `{u16 path length, UTF-8 path, u32 size, bytes}` for each file.
+2. **Exe:** `submacros\AutoHotkey32.exe` is copied to `dist\Adaption.exe`, and `build/BuildTool.cs` (Win32
+   `UpdateResource`) writes into it:
+   - the launcher as RCDATA `#1`, which is where the AHK v2 interpreter looks for a compiled script
+   - the blob as RCDATA `ADAPTION_DATA`
+   - Adaption's icon in every icon group (the main icon plus the paused and suspended tray icons)
+   - new version info (name, description, version from `VersionID`, and the license line)
+3. **Run:** the launcher (`build/launcher.ahk`) unpacks the blob to `%LOCALAPPDATA%\Adaption` when `.build` there
+   differs from the exe's build id, then runs `Adaption.exe /script "<app>\submacros\natro_macro.ahk"`. Inside the
+   macro `A_AhkPath` is `Adaption.exe`, so `exe_path32` / `exe_path64` and every helper script (Heartbeat, Status,
+   background, PlanterTimers, walk and validation scripts) run through the same exe.
+4. **Settings** live in `%LOCALAPPDATA%\Adaption\settings` and are never overwritten. The Update button opens the
+   release page in exe mode (`.build` exists in the working folder).
+
+Running from the source folder with `START.bat` still works as before.
+
 ## Fork identity (`lib/ForkInfo.ahk`)
 
 `lib/ForkInfo.ahk` is included right after the other libraries at the top of `natro_macro.ahk`. It defines:

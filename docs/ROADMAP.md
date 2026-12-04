@@ -37,16 +37,35 @@ Status: ⬜ not started · 🟨 in progress · ✅ done
 - [ ] Setting to open the new menu on startup, and eventually make it the default
 - [ ] Remove the old AHK GUI once every tab has been moved
 
-## Phase 2.5: One clean .exe ⬜
-Natro is about a dozen AutoHotkey scripts that start each other at runtime (`submacros/*.ahk`, generated walk
-scripts), plus image, path and pattern folders. Goal: ship Adaption as a single `Adaption.exe`.
-- [ ] Compile `natro_macro.ahk` with Ahk2Exe (the official AutoHotkey compiler, which embeds the AHK interpreter)
-- [ ] Make the helper processes start from the same exe (`Adaption.exe /script <file>` or a `/role` switch) instead
-      of `AutoHotkey32.exe <file>`, including the generated walk scripts
-- [ ] Embed or unpack the assets (`nm_image_assets`, `paths`, `patterns`, `ui`, `WebView2Loader.dll`) on first run,
-      or ship one exe plus a data folder
-- [ ] Release build script and GitHub release workflow that produces the exe
-- [ ] Check antivirus false positives (common for compiled AHK) and document code-signing options
+## Phase 2.5: One clean .exe 🟨
+Ship Adaption as a single `Adaption.exe` with its own name, icon and version info (see ARCHITECTURE.md, "Single exe").
+- [x] `build/build.ps1` builds `dist\Adaption.exe` with no downloads: the bundled interpreter, the launcher, every
+      macro file, Adaption's icons (normal, paused and suspended) and version info
+- [x] The launcher unpacks to `%LOCALAPPDATA%\Adaption` only when the build changed, and never touches `settings\`
+- [x] The macro and every helper script run as `Adaption.exe` (no `AutoHotkey*.exe` process); the Heartbeat restart
+      uses `/script`
+- [x] Tested: first run unpacks and starts the macro, Heartbeat and Status; second run starts in ~0.1 s; a new build
+      re-unpacks and keeps settings; the New Menu works from the exe
+- [x] Update button opens the release page when running from the exe
+- [ ] Test a full run in-game from the exe (background, StatMonitor, PlanterTimers and walk scripts start on Start)
+- [ ] GitHub release workflow that builds the exe and attaches it to the release
+- [ ] In-place exe updater (download the new exe, swap it, restart)
+- [ ] Check antivirus false positives (common for repacked interpreters) and look at code signing
+
+## Revolution feature comparison
+What Revolution Macro advertises, next to what Adaption (Natro) already has. Revolution's source isn't available, so
+everything here is our own implementation of the idea, not a copy.
+
+| Revolution feature | Adaption today | Plan |
+|---|---|---|
+| Clean menu: top tabs, left rail, Start/Pause/Stop bar | ✅ Gather, Collect, Kill moved | Phase 2: the remaining tabs |
+| AI gathering: walks token to token, locks onto the best tokens | ❌ fixed patterns only | Phase 3 |
+| Interactive planter scheduling | 🟨 planters work (manual and automatic) but are set up in lists | Phase 5: planter timeline in the Planters tab |
+| Vicious Bee server hopping ("vic hop") | 🟨 stinger hunt in your own server only | Phase 5 |
+| Robo Bear Challenge automation with alt accounts | 🟨 Robo Pass only | Phase 5 |
+| Presets and account switcher in the bottom bar | ❌ one settings file | Phase 5 |
+| Single exe | ✅ `Adaption.exe` | Phase 2.5 |
+| Mac support | ❌ Windows only | Not planned (the engine is Windows-only) |
 
 ## Phase 3: AI detection ⬜
 - [ ] Python helper process (`ai/`) using ONNX Runtime that captures the Roblox window and runs a detector
@@ -54,6 +73,13 @@ scripts), plus image, path and pattern folders. Goal: ship Adaption as a single 
 - [ ] Dataset tooling: capture screenshots while macroing, label them, and train a small YOLO model of our own
 - [ ] First targets: tokens/boosts in fields, sprinklers, Vicious Bee and stingers
 - [ ] AI-driven token collection while gathering (opt-in setting)
+
+## Phase 5: Revolution-style extras ⬜
+- [ ] Presets: save, load and switch whole settings sets from the bottom bar
+- [ ] Accounts: several Roblox accounts with their own presets
+- [ ] Planter timeline: drag-and-drop planter schedule in the Planters tab
+- [ ] Vicious Bee server hopping: join public servers, check for Vicious Bee, fight or hop
+- [ ] Robo Bear Challenge automation, including alt accounts
 
 ## Phase 4: Smarter pathing ⬜
 - [ ] Estimate the player's position from vision (landmarks/minimap) instead of always resetting at the hive

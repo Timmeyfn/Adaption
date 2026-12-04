@@ -6,6 +6,23 @@ Changes that come in from upstream Natro are listed as "Upstream sync" with the 
 
 ## [Unreleased]
 
+### Phase 2.5, part 1: Adaption.exe and the new logo (2026-12-04)
+- **Added** `build/build.ps1`, `build/BuildTool.cs` and `build/launcher.ahk`. They build `dist\Adaption.exe`, one file
+  holding the whole macro: the bundled interpreter with the launcher embedded, every macro file packed inside, Adaption's
+  icons and Adaption's version info. No downloads or extra tools are needed. `dist/` is git-ignored.
+- **Added** the Adaption logo: `nm_image_assets/adaption.ico` and `adaption.png`, plus `ui/logo.png` in the new menu's
+  tab bar.
+- **Changed** the tray and window icon from `auryn.ico` to `adaption.ico` (`submacros/natro_macro.ahk`).
+- **Changed** the Heartbeat restart command to pass `/script`, so it also works when the interpreter is
+  `Adaption.exe` (`submacros/Heartbeat.ahk`).
+- **Changed** the Update button to open the release page when running from `Adaption.exe`, because the zip updater
+  doesn't fit the exe (`submacros/natro_macro.ahk`).
+- **Added** a Revolution feature comparison and Phase 5 (presets, accounts, planter timeline, Vicious Bee hopping,
+  Robo Bear Challenge alts) to the roadmap.
+- Tested: the exe unpacks to `%LOCALAPPDATA%\Adaption`, starts the macro, Heartbeat and Status all as `Adaption.exe`,
+  starts in about 0.1 s when nothing changed, re-unpacks a new build while keeping settings, and opens the New Menu.
+  All edited scripts pass `/validate`, and the menu test still passes (33 checks). Not yet tested in-game.
+
 ### Phase 2, part 2: Collect/Kill tabs and a cleaner layout (2026-12-04)
 - **Changed** the new menu to a compact light layout (dark mode follows Windows): top tabs with icons, a left icon
   rail that jumps between the sections of the current tab, and a round **+** that adds the next free gather field.

@@ -49,3 +49,6 @@ MMScreenshots/*
 # [fork] ModernUI test output
 tests/.webview2/
 tests/*.log
+
+# [fork] build output
+dist/

@@ -24,6 +24,9 @@ Working rules for this repo: **Adaption**, a GPL-3.0 fork of Natro Macro (a Bee 
   extend `tests/ModernUI.test.ahk` and run it with both `AutoHotkey32.exe` and `AutoHotkey64.exe` (exit code 0 = pass).
 - Third-party code goes in `lib/` with its license and source commit recorded (see `lib/WebView2/README.md`). Add them to the IPC table in `docs/ARCHITECTURE.md`.
 - Settings live in `settings\nm_config.ini` (git-ignored). Never commit `settings/`.
+- **Exe build:** `powershell -ExecutionPolicy Bypass -File build\build.ps1` makes `dist\Adaption.exe` (git-ignored).
+  Helper scripts must be started as `"<A_AhkPath>" /script <file>`; without `/script` the exe runs its launcher instead.
+- Run AHK commands from PowerShell, not Git Bash: Git Bash turns `/ErrorStdOut` and `/script` into file paths.
 
 ## Licensing
 - Keep every existing Natro copyright header. New files get a header saying they're part of this fork, under GPL-3.0.
