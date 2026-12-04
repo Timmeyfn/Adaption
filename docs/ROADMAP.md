@@ -12,7 +12,7 @@ Status: ⬜ not started · 🟨 in progress · ✅ done
 
 ## Phase 1: Make the fork its own ✅
 - [x] Name it **Adaption**: window title, update dialog, issue templates, README and fork notice
-- [ ] *(Optional, on GitHub)* Rename the repo to match, then update `ForkRepo` in `lib/ForkInfo.ahk`
+- [x] Rename the GitHub repo to `Timmeyfn/Adaption` and update `ForkRepo` in `lib/ForkInfo.ahk` (old links redirect)
 - [x] Repoint auto-update to this fork's releases, and stop quietly when there are none (`lib/ForkInfo.ahk`)
 - [x] Point the GitHub, Report Bug and Make Suggestion buttons at this fork
 - [x] Remove `.github/workflows/discord-*.yml`, and point the issue templates at this fork

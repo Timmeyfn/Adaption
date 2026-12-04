@@ -232,7 +232,7 @@ Running from the source folder with `START.bat` still works as before.
 | Variable | Used by |
 |---|---|
 | `ForkName` (`"Adaption"`) | Main window title (including the "Loading %" title) and the update dialog |
-| `ForkRepo` (`"Timmeyfn/revolution-macro"`) | Auto-update, the GitHub buttons, Report Bug / Make Suggestion, and the fork entry in Credits |
+| `ForkRepo` (`"Timmeyfn/Adaption"`) | Auto-update, the GitHub buttons, Report Bug / Make Suggestion, and the fork entry in Credits |
 
 Changes made for the fork are marked with a `; [fork]` comment in `natro_macro.ahk`. Search for it to find them all.
 

@@ -7,4 +7,4 @@ Auto-update, the GitHub buttons and the bug/suggestion buttons read from here.
 */
 
 ForkName := "Adaption" ; display name shown in the window title and update dialog
-ForkRepo := "Timmeyfn/revolution-macro" ; GitHub "owner/repo" for releases and issues
+ForkRepo := "Timmeyfn/Adaption" ; GitHub "owner/repo" for releases and issues

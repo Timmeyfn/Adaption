@@ -34,6 +34,6 @@ Working rules for this repo: **Adaption**, a GPL-3.0 fork of Natro Macro (a Bee 
 - Train AI models on our own captured and labeled data.
 
 ## Git
-- `origin` = Timmeyfn/revolution-macro, `upstream` = NatroTeam/NatroMacro.
+- `origin` = Timmeyfn/Adaption, `upstream` = NatroTeam/NatroMacro.
 - One logical change per commit. Mention the CHANGELOG entry in the commit message.
 - To pull upstream fixes: `git fetch upstream` and then `git merge upstream/main`. Log it in the CHANGELOG as "Upstream sync".
