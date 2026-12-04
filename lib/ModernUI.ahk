@@ -16,6 +16,9 @@ How it works
   AHK re-sends the snapshot every second (only when something changed), so edits made in the classic GUI show up too.
 - Only controls listed in ModernUI.Handlers() can be changed, and only while MainGui has them enabled
   (Natro disables them while the macro runs).
+- Only one menu is on screen at a time. The menu used last opens at startup (settings\adaption.ini, [Menu]
+  UseNewMenu, default 1 = new menu). While the new menu is open the classic window is hidden, and closing the
+  new menu then closes the macro, like closing the classic window does.
 */
 
 ; WebView2.ahk includes "..\ComVar.ahk" and "..\Promise.ahk" relative to the current #Include directory,
@@ -120,7 +123,7 @@ class ModernUI {
 		}
 		g := Gui("+Resize +MinSize560x400", ForkName)
 		g.BackColor := "EEF0F3"
-		g.OnEvent("Close", (*) => this.Close())
+		g.OnEvent("Close", (*) => this._UserClosed())
 		g.OnEvent("Size", (gui, minMax, *) => (minMax != -1 && this.ctrl) && this.ctrl.Fill())
 		g.Show("w660 h470")
 		this.gui := g
@@ -138,9 +141,50 @@ class ModernUI {
 		this.gui := this.ctrl := this.core := this.timer := "", this.ready := false, this.last := ""
 	}
 
+	; ---- which menu is on screen ----
+	static IniFile => A_WorkingDir "\settings\adaption.ini"
+
+	; true if the new menu should open at startup (the menu used last; new menu by default)
+	static Preferred() {
+		try return IniRead(this.IniFile, "Menu", "UseNewMenu", 1) = 1
+		return true
+	}
+
+	; Called once the classic GUI has finished loading (natro_macro.ahk).
+	static Startup() {
+		if this.Preferred() {
+			this.Open()
+			if this.gui
+				return
+		}
+		MainGui.Show()
+	}
+
+	; "New Menu" button on the classic window
+	static ShowNew(*) {
+		try IniWrite 1, this.IniFile, "Menu", "UseNewMenu"
+		this.Open()
+		if this.gui
+			MainGui.Hide()
+	}
+
+	; "Classic menu" link in the new menu
+	static ShowClassic() {
+		try IniWrite 0, this.IniFile, "Menu", "UseNewMenu"
+		MainGui.Show()
+		this.Close()
+	}
+
+	static _UserClosed() {
+		if !DllCall("IsWindowVisible", "ptr", MainGui.Hwnd) ; new menu was the only window: close the macro
+			ExitApp
+		this.Close()
+	}
+
 	static _OnError(e) {
 		msg := (e is Error) ? e.Message : String(e)
 		this.Close()
+		try MainGui.Show() ; fall back to the classic menu
 		MsgBox "The new menu couldn't start.`n`n" msg "`n`nIt needs the Microsoft Edge WebView2 Runtime (built into Windows 11)."
 			. "`nThe classic menu still works.", ForkName, 0x40010
 	}
@@ -187,7 +231,7 @@ class ModernUI {
 			case "action":
 				this._Action(msg.Get("name", ""))
 			case "classic":
-				MainGui.Show()
+				this.ShowClassic()
 		}
 	}
 

@@ -157,6 +157,10 @@ lib/ModernUI.ahk  ---- sets MainGui control ---->  Natro handler (nm_saveConfig,
   and side effects (for example choosing a field loading that field's defaults) behave exactly as in the classic menu.
 - **Allow-list:** only the controls in `ModernUI.Handlers()` can be changed, and only while `MainGui` has them enabled.
   Natro disables them while the macro runs, and the page shows them locked.
+- **One menu at a time:** the menu used last opens at startup (`settings\adaption.ini`, `[Menu] UseNewMenu`,
+  default 1). `MainGui` is created with `Show(... " Hide")` when the new menu is preferred, and
+  `ModernUI.Startup()` runs once the classic GUI has loaded. **New Menu** / **Classic menu** call
+  `ModernUI.ShowNew()` / `ShowClassic()`. Closing the new menu while `MainGui` is hidden calls `ExitApp`.
 - **Start / Pause / Stop** call `start()`, `nm_Pause()` and `stop()`, but only when the matching classic button is enabled.
 - **Protocol (JSON):**
 

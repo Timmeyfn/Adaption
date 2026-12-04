@@ -2570,7 +2570,7 @@ nm_MajorUpdateHelp(*)
 OnExit(GetOut)
 MainGui := Gui((AlwaysOnTop ? "+AlwaysOnTop " : "") "+Border +OwnDialogs", ForkName " (Loading 0%)") ; [fork] title uses ForkName
 WinSetTransparent 255-floor(GuiTransparency*2.55), MainGui
-MainGui.Show("x" GuiX " y" GuiY " w490 h275")
+MainGui.Show("x" GuiX " y" GuiY " w490 h275" (ModernUI.Preferred() ? " Hide" : "")) ; [fork] stays hidden when the new menu opens at startup
 SetLoadingProgress(percent) => MainGui.Title := ForkName " (Loading " Round(percent) "%)" ; [fork]
 MainGui.OnEvent("Close", (*) => ExitApp())
 MainGui.SetFont("s8 cDefault Norm", "Tahoma")
@@ -2600,7 +2600,7 @@ MainGui.SetFont("s8 cDefault Norm", "Tahoma")
 MainGui.Add("Button", "x5 y260 w65 h20 -Wrap Disabled vStartButton", " Start (" StartHotkey ")").OnEvent("Click", nm_StartButton)
 MainGui.Add("Button", "x75 y260 w65 h20 -Wrap Disabled vPauseButton", " Pause (" PauseHotkey ")").OnEvent("Click", nm_PauseButton)
 MainGui.Add("Button", "x145 y260 w65 h20 -Wrap Disabled vStopButton", " Stop (" StopHotkey ")").OnEvent("Click", nm_StopButton)
-MainGui.Add("Button", "x215 y260 w70 h20 -Wrap vModernUIButton", "New Menu").OnEvent("Click", (*) => ModernUI.Open()) ; [fork] opens lib/ModernUI.ahk
+MainGui.Add("Button", "x215 y260 w70 h20 -Wrap vModernUIButton", "New Menu").OnEvent("Click", (*) => ModernUI.ShowNew()) ; [fork] switches to the new menu (lib/ModernUI.ahk)
 for k,v in ["PMondoGuid","PMondoGuidComplete","PFieldBoosted","PFieldGuidExtend","PFieldGuidExtendMins","PFieldBoostExtend","PPopStarExtend"]
 	%v%:=0
 #include "*i %A_ScriptDir%\..\settings\personal.ahk"
@@ -3563,6 +3563,7 @@ nm_LockTabs(0)
 nm_setStatus("Startup", "UI")
 TabCtrl.Focus()
 MainGui.Title := ForkName ; [fork]
+ModernUI.Startup() ; [fork] open the menu used last (the new menu by default)
 MainGui["StartButton"].Enabled := 1
 MainGui["PauseButton"].Enabled := 1
 MainGui["StopButton"].Enabled := 1

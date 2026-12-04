@@ -6,6 +6,16 @@ Changes that come in from upstream Natro are listed as "Upstream sync" with the 
 
 ## [Unreleased]
 
+### Phase 2, part 3: the new menu opens by default (2026-12-04)
+- **Changed** startup: the menu you used last opens, and that's the new menu by default. The classic window stays
+  hidden while the new menu is open, so only one window is on screen. **New Menu** (classic) and **Classic menu**
+  (new) switch between them and remember the choice in `settings\adaption.ini` (`[Menu] UseNewMenu`).
+- **Changed** closing the new menu while the classic window is hidden: it now closes the macro, like closing the
+  classic window does. If the new menu can't start (no WebView2), the classic window shows instead.
+  (`lib/ModernUI.ahk`: `Preferred`, `Startup`, `ShowNew`, `ShowClassic`; `submacros/natro_macro.ahk`: three `; [fork]` lines)
+- Tested with `Adaption.exe`: only the new menu appears at startup, and closing it ends the macro and its helpers.
+  The menu test still passes (33 checks).
+
 ### Phase 2.5, part 2: find Adaption in Windows search (2026-12-04)
 - **Added** a Start menu shortcut: each launch of `Adaption.exe` makes sure `Adaption.lnk` in the user's Start menu
   Programs folder points at the exe (and fixes it if the exe was moved), so Adaption shows up in Windows search and

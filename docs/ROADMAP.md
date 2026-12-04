@@ -34,7 +34,7 @@ Status: ⬜ not started · 🟨 in progress · ✅ done
 - [ ] Move **Planters**
 - [ ] Move **Settings** and **Misc**
 - [ ] Move the Status tab (live stats and graphs)
-- [ ] Setting to open the new menu on startup, and eventually make it the default
+- [x] Open the new menu on startup by default (the menu used last opens), with only one menu on screen at a time
 - [ ] Remove the old AHK GUI once every tab has been moved
 
 ## Phase 2.5: One clean .exe 🟨
